@@ -1,0 +1,2567 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Courier Stream — Last-Mile Baggage Platform · Interactive Demo (Simulated)</title>
+<style>
+/* ============================================================
+   COURIER STREAM — Demo Design System
+   Light theme · system sans · single-file demo
+   ============================================================ */
+:root{
+  /* Brand */
+  --navy-900:#0b2035; --navy-800:#0e2a47; --navy-700:#143a5f; --navy-600:#1c4d7c;
+  --blue-600:#1c5cab; --blue-500:#2a78d6; --blue-400:#3987e5; --blue-100:#e3eefb; --blue-50:#f0f6fd;
+  --amber-500:#eda100; --amber-100:#fdf2d6;
+  /* Ink */
+  --ink-1:#12181f; --ink-2:#49525c; --ink-3:#7b848e; --ink-inv:#f4f8fc;
+  /* Surfaces */
+  --page:#f2f4f7; --card:#ffffff; --card-2:#f8fafc; --inset:#eef1f5;
+  --line:#e3e7ec; --line-2:#d3d9e0;
+  /* Status (reserved — never series) */
+  --good:#0ca30c; --good-bg:#e8f6e8; --good-text:#0a7d0a;
+  --warn:#fab219; --warn-bg:#fdf4dc; --warn-text:#8a6200;
+  --serious:#ec835a; --serious-bg:#fdeee7; --serious-text:#a54522;
+  --crit:#d03b3b; --crit-bg:#fbe7e7; --crit-text:#a52c2c;
+  --neutral-bg:#eef1f5; --neutral-text:#49525c;
+  /* Series (charts only) */
+  --s1:#2a78d6; --s2:#eb6834; --s3:#1baf7a; --s4:#eda100;
+  /* Elevation */
+  --sh-1:0 1px 2px rgba(16,24,40,.05);
+  --sh-2:0 1px 3px rgba(16,24,40,.08),0 4px 12px rgba(16,24,40,.06);
+  --sh-3:0 8px 28px rgba(16,24,40,.16);
+  /* Shape & type */
+  --r-s:6px; --r-m:10px; --r-l:14px; --r-xl:20px;
+  --font:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{font-family:var(--font);background:var(--page);color:var(--ink-1);font-size:14px;line-height:1.45;-webkit-font-smoothing:antialiased}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+input,select,textarea{font-family:inherit;font-size:14px;color:var(--ink-1)}
+::placeholder{color:var(--ink-3)}
+h1,h2,h3,h4{font-weight:650;letter-spacing:-.01em}
+.mono{font-variant-numeric:tabular-nums}
+.muted{color:var(--ink-3)} .dim{color:var(--ink-2)}
+.small{font-size:12px} .xs{font-size:11px}
+.nowrap{white-space:nowrap}
+
+/* ---------- Simulated data ribbon ---------- */
+.sim-ribbon{position:sticky;top:0;z-index:120;display:flex;align-items:center;justify-content:center;gap:8px;
+  padding:5px 12px;font-size:11.5px;font-weight:700;letter-spacing:.08em;color:#5c4a00;
+  background:repeating-linear-gradient(135deg,#ffe9a8 0 14px,#fff3cd 14px 28px);border-bottom:1px solid #ecd88a}
+.sim-ribbon .dot{width:7px;height:7px;border-radius:50%;background:#b58900;animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+.sim-chip{display:inline-flex;align-items:center;gap:5px;font-size:10px;font-weight:700;letter-spacing:.07em;
+  color:#8a6200;background:var(--amber-100);border:1px solid #f0dfae;border-radius:999px;padding:2px 8px}
+
+/* ---------- Top bar ---------- */
+.topbar{position:sticky;top:26px;z-index:110;display:flex;align-items:center;gap:14px;
+  background:var(--navy-800);color:var(--ink-inv);padding:0 18px;height:56px;box-shadow:var(--sh-2)}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:15.5px;letter-spacing:-.01em}
+.brand-mark{width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,var(--blue-400),var(--blue-600));
+  display:grid;place-items:center;color:#fff;font-size:15px;font-weight:800}
+.brand small{display:block;font-size:10px;font-weight:500;color:#9db4ca;letter-spacing:.06em;margin-top:1px}
+.rolebar{display:flex;gap:4px;background:rgba(255,255,255,.08);padding:4px;border-radius:11px;margin-left:6px}
+.rolebtn{display:flex;align-items:center;gap:7px;padding:6px 13px;border-radius:8px;font-size:13px;font-weight:600;color:#b9c9d8;transition:.15s}
+.rolebtn:hover{color:#fff;background:rgba(255,255,255,.07)}
+.rolebtn.active{background:#fff;color:var(--navy-800);box-shadow:var(--sh-1)}
+.rolebtn .ic{font-size:14px}
+.topbar-right{margin-left:auto;display:flex;align-items:center;gap:10px}
+.simclock{display:flex;align-items:center;gap:9px;background:rgba(255,255,255,.08);border-radius:10px;padding:5px 10px}
+.simclock time{font-size:14px;font-weight:700;font-variant-numeric:tabular-nums}
+.simclock .lbl{font-size:9.5px;color:#9db4ca;letter-spacing:.08em;font-weight:700}
+.simbtn{width:26px;height:26px;border-radius:7px;background:rgba(255,255,255,.12);color:#fff;font-size:12px;display:grid;place-items:center;transition:.15s}
+.simbtn:hover{background:rgba(255,255,255,.22)}
+.simbtn.on{background:var(--blue-500)}
+.guidebtn{display:flex;align-items:center;gap:7px;background:var(--amber-500);color:#3d2c00;font-weight:700;font-size:12.5px;
+  padding:7px 13px;border-radius:9px;transition:.15s}
+.guidebtn:hover{filter:brightness(1.06)}
+
+@media(max-width:900px){
+  .topbar{gap:8px;padding:0 10px;height:52px}
+  .brand div{display:none}
+  .rolebar{overflow-x:auto;scrollbar-width:none;flex:1}
+  .rolebtn{padding:6px 10px}
+  .rolebtn .rlbl{display:none}
+  .simclock .lbl{display:none}
+  .guidebtn span{display:none}
+  .topbar{top:44px}
+}
+
+/* ---------- Layout ---------- */
+.view{display:none;max-width:1340px;margin:0 auto;padding:22px 22px 80px}
+.view.active{display:block}
+.view-head{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;margin-bottom:18px;flex-wrap:wrap}
+.view-head h1{font-size:21px}
+.view-head .sub{color:var(--ink-2);font-size:13px;margin-top:3px}
+.grid{display:grid;gap:16px}
+.cols-4{grid-template-columns:repeat(4,1fr)} .cols-3{grid-template-columns:repeat(3,1fr)}
+.cols-2{grid-template-columns:repeat(2,1fr)}
+.span-2{grid-column:span 2} .span-3{grid-column:span 3} .span-4{grid-column:span 4}
+@media(max-width:1080px){.cols-4{grid-template-columns:repeat(2,1fr)}.cols-3{grid-template-columns:repeat(2,1fr)}.span-3,.span-4{grid-column:span 2}}
+@media(max-width:720px){.cols-4,.cols-3,.cols-2{grid-template-columns:1fr}.span-2,.span-3,.span-4{grid-column:span 1}.view{padding:14px 12px 70px}}
+
+/* ---------- Cards ---------- */
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r-l);box-shadow:var(--sh-1)}
+.card-h{display:flex;align-items:center;gap:10px;padding:13px 16px;border-bottom:1px solid var(--line)}
+.card-h h3{font-size:13.5px;font-weight:700}
+.card-h .spacer{margin-left:auto}
+.card-b{padding:14px 16px}
+.card-b.flush{padding:0}
+
+/* ---------- KPI tiles ---------- */
+.kpi{padding:15px 17px 13px;position:relative;overflow:hidden}
+.kpi .k-label{font-size:11.5px;font-weight:700;letter-spacing:.05em;color:var(--ink-3);text-transform:uppercase}
+.kpi .k-value{font-size:30px;font-weight:750;letter-spacing:-.02em;margin-top:5px;line-height:1.1}
+.kpi .k-value small{font-size:14px;font-weight:600;color:var(--ink-3);letter-spacing:0}
+.kpi .k-foot{display:flex;align-items:center;gap:6px;margin-top:7px;font-size:12px;color:var(--ink-2)}
+.kpi .k-accent{position:absolute;left:0;top:0;bottom:0;width:4px;border-radius:4px 0 0 4px}
+
+/* ---------- Badges & status ---------- */
+.badge{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:700;padding:2.5px 9px;border-radius:999px;white-space:nowrap}
+.badge .b-ic{font-size:10px}
+.b-good{background:var(--good-bg);color:var(--good-text)}
+.b-warn{background:var(--warn-bg);color:var(--warn-text)}
+.b-serious{background:var(--serious-bg);color:var(--serious-text)}
+.b-crit{background:var(--crit-bg);color:var(--crit-text)}
+.b-neutral{background:var(--neutral-bg);color:var(--neutral-text)}
+.b-blue{background:var(--blue-100);color:var(--blue-600)}
+.b-navy{background:#e7edf4;color:var(--navy-700)}
+.statusdot{width:8px;height:8px;border-radius:50%;display:inline-block}
+
+/* ---------- Buttons ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;font-size:13px;font-weight:650;
+  padding:8px 14px;border-radius:9px;transition:.15s;border:1px solid transparent;white-space:nowrap}
+.btn:active{transform:translateY(1px)}
+.btn-primary{background:var(--blue-500);color:#fff}
+.btn-primary:hover{background:var(--blue-600)}
+.btn-dark{background:var(--navy-800);color:#fff}
+.btn-dark:hover{background:var(--navy-700)}
+.btn-ghost{background:var(--card);border-color:var(--line-2);color:var(--ink-1)}
+.btn-ghost:hover{background:var(--card-2);border-color:#c2cad3}
+.btn-soft{background:var(--blue-50);color:var(--blue-600)}
+.btn-soft:hover{background:var(--blue-100)}
+.btn-danger{background:var(--crit);color:#fff}
+.btn-danger:hover{filter:brightness(1.08)}
+.btn-good{background:var(--good);color:#fff}
+.btn-good:hover{filter:brightness(1.08)}
+.btn-sm{font-size:12px;padding:5.5px 11px;border-radius:8px}
+.btn-lg{font-size:14.5px;padding:11px 20px;border-radius:11px}
+.btn[disabled]{opacity:.45;cursor:not-allowed;transform:none}
+.btn-block{width:100%}
+
+/* ---------- Tables ---------- */
+.tbl{width:100%;border-collapse:collapse;font-size:13px}
+.tbl th{font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3);
+  text-align:left;padding:9px 14px;border-bottom:1px solid var(--line);background:var(--card-2)}
+.tbl td{padding:10px 14px;border-bottom:1px solid var(--line);vertical-align:middle}
+.tbl tr:last-child td{border-bottom:none}
+.tbl tr.rowbtn{cursor:pointer;transition:.12s}
+.tbl tr.rowbtn:hover{background:var(--blue-50)}
+.tbl .ref{font-weight:700;font-variant-numeric:tabular-nums}
+
+/* ---------- Alert list ---------- */
+.alert-row{display:flex;gap:12px;padding:12px 16px;border-bottom:1px solid var(--line);align-items:flex-start}
+.alert-row:last-child{border-bottom:none}
+.alert-row.acked{opacity:.55}
+.sev{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-size:15px;flex:none}
+.sev-crit{background:var(--crit-bg);color:var(--crit-text)}
+.sev-serious{background:var(--serious-bg);color:var(--serious-text)}
+.sev-warn{background:var(--warn-bg);color:var(--warn-text)}
+.sev-info{background:var(--blue-100);color:var(--blue-600)}
+.alert-body{flex:1;min-width:0}
+.alert-body .t{font-weight:650;font-size:13px}
+.alert-body .d{color:var(--ink-2);font-size:12.5px;margin-top:2px}
+.alert-body .m{display:flex;gap:10px;margin-top:5px;font-size:11.5px;color:var(--ink-3);flex-wrap:wrap}
+
+/* ---------- Pipeline ---------- */
+.pipe{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 8px}
+.pipe-col{min-width:150px;flex:1;background:var(--card-2);border:1px solid var(--line);border-radius:var(--r-m);padding:9px 10px}
+.pipe-col .p-h{display:flex;justify-content:space-between;align-items:center;font-size:10.5px;font-weight:700;
+  letter-spacing:.05em;text-transform:uppercase;color:var(--ink-3);margin-bottom:8px}
+.pipe-col .p-n{background:var(--card);border:1px solid var(--line);border-radius:999px;min-width:20px;height:20px;
+  display:grid;place-items:center;font-size:11px;font-weight:700;color:var(--ink-1);padding:0 6px}
+.pipe-card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:7px 9px;margin-bottom:6px;
+  font-size:12px;box-shadow:var(--sh-1);cursor:pointer;transition:.12s}
+.pipe-card:hover{border-color:var(--blue-400)}
+.pipe-card .pc-ref{font-weight:700;font-variant-numeric:tabular-nums}
+.pipe-card .pc-sub{color:var(--ink-3);font-size:11px;margin-top:1px}
+
+/* ---------- Map ---------- */
+.mapwrap{position:relative;border-radius:var(--r-m);overflow:hidden;background:#dfe8ee}
+.mapwrap svg{display:block;width:100%;height:auto}
+.map-legend{position:absolute;left:10px;bottom:10px;background:rgba(255,255,255,.92);border:1px solid var(--line);
+  border-radius:9px;padding:8px 11px;font-size:11px;display:flex;flex-direction:column;gap:5px;backdrop-filter:blur(3px)}
+.map-legend .lg{display:flex;align-items:center;gap:7px}
+.map-sim{position:absolute;right:10px;top:10px}
+.drv-dot{transition:cx 1s linear,cy 1s linear}
+
+/* ---------- Driver board ---------- */
+.drvcard{display:flex;align-items:center;gap:11px;padding:11px 14px;border-bottom:1px solid var(--line)}
+.drvcard:last-child{border-bottom:none}
+.avatar{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:13px;color:#fff;flex:none}
+.drv-info{flex:1;min-width:0}
+.drv-info .n{font-weight:650;font-size:13px}
+.drv-info .s{font-size:11.5px;color:var(--ink-3);margin-top:1px}
+.loc-fresh{display:inline-flex;align-items:center;gap:4px;font-size:10.5px;font-weight:600}
+
+/* ---------- Phone frame ---------- */
+.stage{display:flex;gap:26px;align-items:flex-start;justify-content:center;flex-wrap:wrap}
+.phone{width:390px;max-width:100%;background:#0c0f13;border-radius:38px;padding:10px;box-shadow:var(--sh-3);flex:none}
+.phone .screen{background:var(--page);border-radius:30px;overflow:hidden;height:730px;display:flex;flex-direction:column;position:relative}
+.phone .notch{height:26px;background:#0c0f13;border-radius:0 0 14px 14px;width:150px;margin:0 auto;flex:none;position:relative;z-index:5}
+.p-head{background:var(--navy-800);color:#fff;padding:34px 16px 12px;margin-top:-26px}
+.p-head .p-title{font-size:16px;font-weight:700}
+.p-head .p-sub{font-size:11.5px;color:#9db4ca;margin-top:2px}
+.p-body{flex:1;overflow-y:auto;padding:13px 13px 90px;scrollbar-width:thin}
+.p-tabs{position:absolute;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);
+  display:flex;padding:7px 6px 13px;z-index:5}
+.p-tab{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:10px;font-weight:600;color:var(--ink-3);padding:4px;border-radius:8px}
+.p-tab .ic{font-size:17px}
+.p-tab.active{color:var(--blue-600)}
+.side-note{max-width:290px;flex:none}
+.side-note .card{position:sticky;top:100px}
+@media(max-width:760px){.phone .screen{height:640px}}
+
+/* Phone components */
+.pcard{background:#fff;border:1px solid var(--line);border-radius:13px;padding:13px;margin-bottom:11px;box-shadow:var(--sh-1)}
+.pcard .pc-h{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.pcard .pc-h h4{font-size:13px;font-weight:700}
+.stop{display:flex;gap:11px;padding:11px 12px;border:1px solid var(--line);border-radius:12px;background:#fff;margin-bottom:9px;position:relative}
+.stop.current{border-color:var(--blue-500);box-shadow:0 0 0 3px var(--blue-100)}
+.stop.done{opacity:.62}
+.stop.lockedstop{background:var(--card-2)}
+.stop-n{width:26px;height:26px;border-radius:50%;background:var(--navy-800);color:#fff;display:grid;place-items:center;font-size:12px;font-weight:700;flex:none}
+.stop.done .stop-n{background:var(--good)}
+.stop-info{flex:1;min-width:0}
+.stop-info .a{font-weight:650;font-size:12.5px}
+.stop-info .b{font-size:11px;color:var(--ink-3);margin-top:1px}
+.stop-meta{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}
+.stop-arrows{display:flex;flex-direction:column;gap:3px}
+.stop-arrows button{width:24px;height:22px;border-radius:6px;background:var(--inset);font-size:11px;color:var(--ink-2)}
+.stop-arrows button:hover{background:var(--blue-100);color:var(--blue-600)}
+.stop-arrows button[disabled]{opacity:.3}
+
+/* Bag rows */
+.bagrow{display:flex;align-items:center;gap:10px;padding:9px 11px;border:1px solid var(--line);border-radius:10px;margin-bottom:7px;background:#fff}
+.bagrow .tag{font-weight:700;font-variant-numeric:tabular-nums;font-size:12.5px}
+.bagrow .d{font-size:11px;color:var(--ink-3)}
+.bagrow.scanned{border-color:#bfe3bf;background:var(--good-bg)}
+.bagrow.excep{border-color:#f2c8b5;background:var(--serious-bg)}
+.bag-ic{width:30px;height:30px;border-radius:8px;background:var(--inset);display:grid;place-items:center;font-size:14px;flex:none}
+.bagrow.scanned .bag-ic{background:#d8efd8}
+
+/* Timeline (passenger) */
+.tline{position:relative;padding-left:24px}
+.tline::before{content:"";position:absolute;left:8px;top:6px;bottom:6px;width:2px;background:var(--line-2);border-radius:2px}
+.tl-item{position:relative;padding-bottom:15px}
+.tl-item:last-child{padding-bottom:2px}
+.tl-item .tl-dot{position:absolute;left:-24px;top:3px;width:18px;height:18px;border-radius:50%;background:#fff;
+  border:2px solid var(--line-2);display:grid;place-items:center;font-size:8px;color:#fff}
+.tl-item.donept .tl-dot{background:var(--good);border-color:var(--good)}
+.tl-item.activept .tl-dot{background:var(--blue-500);border-color:var(--blue-500);animation:pulse 2s infinite}
+.tl-item .tl-t{font-weight:650;font-size:12.5px}
+.tl-item .tl-d{font-size:11.5px;color:var(--ink-2);margin-top:1px}
+.tl-item .tl-ts{font-size:10.5px;color:var(--ink-3);margin-top:2px;font-variant-numeric:tabular-nums}
+
+/* OTP */
+.otp{display:flex;gap:7px;justify-content:center;margin:10px 0}
+.otp b{width:40px;height:48px;border-radius:10px;background:var(--navy-800);color:#fff;font-size:22px;display:grid;place-items:center;font-variant-numeric:tabular-nums}
+.otp-in{display:flex;gap:7px;justify-content:center;margin:10px 0}
+.otp-in input{width:40px;height:48px;border-radius:10px;border:1.5px solid var(--line-2);text-align:center;font-size:20px;font-weight:700}
+.otp-in input:focus{outline:none;border-color:var(--blue-500);box-shadow:0 0 0 3px var(--blue-100)}
+
+/* Signature */
+.sigpad{border:1.5px dashed var(--line-2);border-radius:12px;background:#fff;touch-action:none;width:100%;height:140px;display:block}
+
+/* ---------- Forms ---------- */
+.field{margin-bottom:12px}
+.field label{display:block;font-size:12px;font-weight:650;margin-bottom:5px;color:var(--ink-2)}
+.field input,.field select,.field textarea{width:100%;padding:9px 12px;border:1.5px solid var(--line-2);border-radius:9px;background:#fff;transition:.15s}
+.field input:focus,.field select:focus,.field textarea:focus{outline:none;border-color:var(--blue-500);box-shadow:0 0 0 3px var(--blue-100)}
+.field textarea{resize:vertical;min-height:70px}
+.field .hint{font-size:11px;color:var(--ink-3);margin-top:4px}
+.field.err input{border-color:var(--crit)}
+.field .errmsg{font-size:11.5px;color:var(--crit-text);margin-top:4px;font-weight:600}
+
+/* ---------- Modal ---------- */
+.modal-veil{position:fixed;inset:0;background:rgba(10,18,28,.5);z-index:200;display:none;align-items:center;justify-content:center;padding:18px;backdrop-filter:blur(2px)}
+.modal-veil.open{display:flex}
+.modal{background:#fff;border-radius:var(--r-xl);max-width:560px;width:100%;max-height:88vh;overflow-y:auto;box-shadow:var(--sh-3);animation:up .18s ease}
+@keyframes up{from{transform:translateY(12px);opacity:0}to{transform:none;opacity:1}}
+.modal-h{display:flex;align-items:center;gap:10px;padding:16px 20px;border-bottom:1px solid var(--line)}
+.modal-h h3{font-size:15.5px}
+.modal-x{margin-left:auto;width:30px;height:30px;border-radius:8px;display:grid;place-items:center;font-size:15px;color:var(--ink-3)}
+.modal-x:hover{background:var(--inset);color:var(--ink-1)}
+.modal-b{padding:18px 20px}
+.modal-f{display:flex;justify-content:flex-end;gap:9px;padding:14px 20px;border-top:1px solid var(--line);background:var(--card-2);border-radius:0 0 var(--r-xl) var(--r-xl)}
+
+/* ---------- Toast ---------- */
+.toasts{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);z-index:300;display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none}
+.toast{background:var(--navy-900);color:#fff;padding:10px 18px;border-radius:11px;font-size:13px;font-weight:600;
+  box-shadow:var(--sh-3);display:flex;align-items:center;gap:9px;animation:up .2s ease;max-width:92vw}
+.toast.t-good{background:#0a5c0a}
+.toast.t-bad{background:#8f2323}
+.toast.t-warn{background:#7a5a00}
+
+/* ---------- Guide drawer ---------- */
+.guide{position:fixed;top:0;right:0;bottom:0;width:360px;max-width:92vw;background:#fff;z-index:250;box-shadow:var(--sh-3);
+  transform:translateX(105%);transition:transform .22s ease;display:flex;flex-direction:column}
+.guide.open{transform:none}
+.guide-h{padding:16px 18px;background:var(--navy-800);color:#fff;display:flex;align-items:center;gap:10px}
+.guide-h h3{font-size:15px}
+.guide-b{flex:1;overflow-y:auto;padding:14px 16px}
+.gstep{display:flex;gap:11px;padding:11px 12px;border:1px solid var(--line);border-radius:12px;margin-bottom:9px;cursor:pointer;transition:.12s}
+.gstep:hover{border-color:var(--blue-400);background:var(--blue-50)}
+.gstep.done{opacity:.6}
+.gstep .gn{width:24px;height:24px;border-radius:50%;background:var(--navy-800);color:#fff;font-size:11.5px;font-weight:700;display:grid;place-items:center;flex:none}
+.gstep.done .gn{background:var(--good)}
+.gstep .gt{font-weight:650;font-size:12.5px}
+.gstep .gd{font-size:11.5px;color:var(--ink-2);margin-top:2px}
+
+/* ---------- Home / role picker ---------- */
+.home-hero{text-align:center;padding:44px 16px 30px}
+.home-hero .eyebrow{display:inline-flex;align-items:center;gap:7px;font-size:11.5px;font-weight:700;letter-spacing:.09em;
+  color:var(--blue-600);background:var(--blue-100);padding:5px 13px;border-radius:999px;text-transform:uppercase}
+.home-hero h1{font-size:34px;margin-top:16px;letter-spacing:-.02em}
+.home-hero p{color:var(--ink-2);font-size:15.5px;max-width:640px;margin:12px auto 0}
+.rolecards{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-top:30px}
+@media(max-width:1080px){.rolecards{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:640px){.rolecards{grid-template-columns:1fr}}
+.rolecard{background:#fff;border:1px solid var(--line);border-radius:var(--r-l);padding:20px 18px;text-align:left;
+  cursor:pointer;transition:.15s;box-shadow:var(--sh-1);display:flex;flex-direction:column;gap:8px}
+.rolecard:hover{border-color:var(--blue-400);box-shadow:var(--sh-2);transform:translateY(-2px)}
+.rolecard .rc-ic{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;font-size:20px}
+.rolecard h3{font-size:15px}
+.rolecard p{font-size:12.5px;color:var(--ink-2);line-height:1.5}
+.rolecard .rc-go{margin-top:auto;font-size:12.5px;font-weight:700;color:var(--blue-600)}
+
+/* ---------- Website view ---------- */
+.site{background:#fff;border-radius:var(--r-l);overflow:hidden;border:1px solid var(--line);box-shadow:var(--sh-2)}
+.site-nav{display:flex;align-items:center;gap:22px;padding:16px 30px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.site-nav .links{display:flex;gap:18px;font-size:13px;font-weight:600;color:var(--ink-2);flex-wrap:wrap}
+.site-nav .links span{cursor:pointer}
+.site-nav .links span:hover{color:var(--blue-600)}
+.site-hero{background:linear-gradient(160deg,var(--navy-900),var(--navy-700) 60%,#1d5a8f);color:#fff;padding:64px 30px 70px;position:relative;overflow:hidden}
+.site-hero::after{content:"";position:absolute;right:-80px;top:-60px;width:380px;height:380px;border-radius:50%;
+  background:radial-gradient(circle,rgba(57,135,229,.35),transparent 70%)}
+.site-hero .wrap{max-width:920px;margin:0 auto;position:relative;z-index:2}
+.site-hero h1{font-size:38px;line-height:1.15;letter-spacing:-.02em;max-width:600px}
+.site-hero p{font-size:16px;color:#c3d4e4;margin-top:14px;max-width:540px}
+.site-hero .cta{display:flex;gap:12px;margin-top:26px;flex-wrap:wrap}
+.site-track{background:#fff;border-radius:var(--r-l);padding:18px;max-width:480px;margin-top:34px;box-shadow:var(--sh-3);color:var(--ink-1)}
+.site-sec{padding:52px 30px;max-width:1000px;margin:0 auto}
+.site-sec h2{font-size:24px;text-align:center}
+.site-sec .lead{text-align:center;color:var(--ink-2);max-width:560px;margin:10px auto 34px}
+.svc-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+@media(max-width:860px){.svc-grid{grid-template-columns:1fr}}
+.svc{border:1px solid var(--line);border-radius:var(--r-l);padding:22px}
+.svc .ic{width:44px;height:44px;border-radius:12px;background:var(--blue-100);display:grid;place-items:center;font-size:21px;margin-bottom:12px}
+.svc h3{font-size:15.5px}
+.svc p{font-size:13px;color:var(--ink-2);margin-top:6px;line-height:1.55}
+.site-strip{background:var(--card-2);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.site-foot{padding:26px 30px;display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--ink-3);border-top:1px solid var(--line)}
+
+/* ---------- Notification previews ---------- */
+.msg-sms{background:#e9f8ef;border:1px solid #cdeed9;border-radius:14px 14px 14px 4px;padding:11px 14px;font-size:13px;max-width:420px;line-height:1.5}
+.msg-push{background:var(--navy-900);color:#fff;border-radius:14px;padding:12px 14px;max-width:420px}
+.msg-push .ph{display:flex;align-items:center;gap:8px;font-size:10.5px;color:#9db4ca;font-weight:700;letter-spacing:.04em}
+.msg-push .pt{font-weight:700;font-size:13px;margin-top:5px}
+.msg-push .pb{font-size:12.5px;color:#c9d6e2;margin-top:2px}
+.msg-email{border:1px solid var(--line);border-radius:12px;overflow:hidden;max-width:480px;background:#fff}
+.msg-email .eh{background:var(--card-2);padding:9px 14px;font-size:11.5px;border-bottom:1px solid var(--line);color:var(--ink-2)}
+.msg-email .eb{padding:14px;font-size:13px;line-height:1.55}
+.notif-row{display:flex;gap:12px;padding:11px 16px;border-bottom:1px solid var(--line);align-items:center;font-size:12.5px}
+.notif-row:last-child{border-bottom:none}
+.chan{width:34px;height:34px;border-radius:9px;display:grid;place-items:center;font-size:15px;flex:none;background:var(--inset)}
+
+/* ---------- Misc ---------- */
+.divider{height:1px;background:var(--line);margin:13px 0}
+.kv{display:flex;justify-content:space-between;gap:10px;font-size:12.5px;padding:5px 0}
+.kv .k{color:var(--ink-3)}
+.kv .v{font-weight:650;text-align:right}
+.empty{padding:26px 16px;text-align:center;color:var(--ink-3);font-size:13px}
+.reason-tag{display:inline-flex;align-items:center;gap:5px;background:var(--blue-50);color:var(--blue-600);
+  border:1px solid var(--blue-100);border-radius:8px;padding:4px 9px;font-size:11.5px;font-weight:650;margin:2px 3px 2px 0}
+.seg{display:flex;background:var(--inset);border-radius:9px;padding:3px;gap:3px}
+.seg button{flex:1;padding:6px 10px;border-radius:7px;font-size:12px;font-weight:650;color:var(--ink-2)}
+.seg button.on{background:#fff;color:var(--ink-1);box-shadow:var(--sh-1)}
+.bar{height:7px;border-radius:99px;background:var(--inset);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:99px}
+.fade-in{animation:fi .3s ease}
+@keyframes fi{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.pulse-ring{animation:ring 2.4s infinite}
+@keyframes ring{0%{r:8;opacity:.5}100%{r:22;opacity:0}}
+.audit-line{font-size:11.5px;color:var(--ink-3);padding:6px 0;border-bottom:1px dashed var(--line);display:flex;gap:8px}
+.audit-line:last-child{border-bottom:none}
+.audit-line time{font-variant-numeric:tabular-nums;flex:none;color:var(--ink-3)}
+
+</style>
+</head>
+<body>
+<div class="sim-ribbon"><span class="dot"></span> SIMULATED DATA — PROOF OF CONCEPT · No messages are sent · No production systems are accessed · All people, flights &amp; addresses are fictional <span class="dot"></span></div>
+
+<header class="topbar">
+  <div class="brand"><span class="brand-mark">CS</span>
+    <div>Courier Stream<small>LAST-MILE BAGGAGE PLATFORM</small></div>
+  </div>
+  <nav class="rolebar" id="rolebar"></nav>
+  <div class="topbar-right">
+    <div class="simclock">
+      <span class="lbl">SIM<br>CLOCK</span>
+      <time id="sim-time">09:12</time>
+      <button class="simbtn" id="btn-pause" onclick="togglePause()" title="Pause / resume">⏸</button>
+      <button class="simbtn on" data-speed="1" onclick="setSpeed(1)" title="Normal speed">1×</button>
+      <button class="simbtn" data-speed="5" onclick="setSpeed(5)" title="Fast-forward">⏩</button>
+    </div>
+    <button class="guidebtn" onclick="toggleGuide()">🎬 Demo guide</button>
+  </div>
+</header>
+
+<main>
+  <section class="view active" id="view-home"></section>
+  <section class="view" id="view-owner"></section>
+  <section class="view" id="view-dispatch"></section>
+  <section class="view" id="view-driver"></section>
+  <section class="view" id="view-passenger"></section>
+  <section class="view" id="view-website"></section>
+</main>
+
+<aside class="guide" id="guide">
+  <div class="guide-h"><h3>🎬 Demo guide — the 8-step story</h3>
+    <button class="modal-x" style="color:#9db4ca" onclick="toggleGuide()">✕</button></div>
+  <div class="guide-b" id="guide-body"></div>
+</aside>
+
+<div class="modal-veil" id="modal-veil" onclick="if(event.target===this)closeModal()">
+  <div class="modal">
+    <div class="modal-h"><h3 id="modal-title"></h3><button class="modal-x" onclick="closeModal()">✕</button></div>
+    <div class="modal-b" id="modal-body"></div>
+    <div class="modal-f" id="modal-foot"></div>
+  </div>
+</div>
+
+<div class="toasts" id="toasts"></div>
+
+<script>
+/* ============================================================
+   Fictional seed data — every person, flight, address & bag is
+   invented for demonstration (PRD BR-031..034).
+   ============================================================ */
+"use strict";
+
+// Sim clock starts 09:12 local
+const SIM_START = new Date(2026, 7, 20, 9, 12, 0);
+
+// ---- Map geometry (abstract Melbourne, 1000x640 SVG space) ----
+const GEO = {
+  airport:   { x: 235, y: 105, label: "Melbourne Airport (MEL)" },
+  depot:     { x: 300, y: 170, label: "Courier Stream Depot, Tullamarine" },
+  cbd:       { x: 500, y: 330, label: "Melbourne CBD" },
+  suburbs: {
+    "Essendon":      { x: 340, y: 220 }, "Brunswick": { x: 470, y: 250 },
+    "Carlton":       { x: 505, y: 290 }, "Fitzroy":   { x: 545, y: 280 },
+    "Richmond":      { x: 590, y: 340 }, "South Yarra": { x: 570, y: 400 },
+    "St Kilda":      { x: 520, y: 470 }, "Footscray": { x: 400, y: 330 },
+    "Williamstown":  { x: 390, y: 440 }, "Docklands": { x: 465, y: 345 },
+    "Kew":           { x: 660, y: 300 }, "Box Hill":  { x: 760, y: 310 },
+    "Glen Waverley": { x: 790, y: 400 }, "Brighton":  { x: 555, y: 520 },
+    "Preston":       { x: 545, y: 190 }, "Sunshine":  { x: 330, y: 300 }
+  }
+};
+
+// ---- Fictional airlines & flights ----
+const AIRLINES = {
+  AP: { name: "Aurora Pacific", color: "#2a78d6" },
+  SX: { name: "Southern Cross Air", color: "#eb6834" },
+  KL: { name: "Koala Air", color: "#1baf7a" }
+};
+
+// ---- Drivers ----
+const seedDrivers = () => ([
+  { id: "d-alex",  name: "Alex Doyle",  initials: "AD", color: "#1c5cab", role: "you",
+    status: "off_shift", vehicle: "Van · ABC-123 (12 bags)", capability: "Standard",
+    workload: 0, deliveredToday: 0, lastOppMins: 260, loc: { ...GEO.depot }, locState: "off",
+    phone: "04xx 111 222" },
+  { id: "d-priya", name: "Priya Sharma", initials: "PS", color: "#6d28a8",
+    status: "on_route", vehicle: "Van · JKM-402 (12 bags)", capability: "Standard",
+    workload: 3, deliveredToday: 2, lastOppMins: 15, loc: { x: 470, y: 250 }, locState: "live",
+    phone: "04xx 222 333" },
+  { id: "d-amir",  name: "Amir Hassan", initials: "AH", color: "#0a7d6b",
+    status: "on_route", vehicle: "Wagon · QPR-771 (6 bags)", capability: "Standard",
+    workload: 2, deliveredToday: 1, lastOppMins: 40, loc: { x: 660, y: 300 }, locState: "stale",
+    staleMins: 12, phone: "04xx 333 444" },
+  { id: "d-sofia", name: "Sofia Rinaldi", initials: "SR", color: "#b0451f",
+    status: "on_break", vehicle: "Van · TRS-580 (12 bags)", capability: "Oversize + fragile",
+    workload: 1, deliveredToday: 3, lastOppMins: 55, loc: { x: 590, y: 340 }, locState: "live",
+    phone: "04xx 444 555" },
+  { id: "d-grace", name: "Grace Wu", initials: "GW", color: "#8a6200",
+    status: "available", vehicle: "Van · LDF-916 (12 bags)", capability: "Standard",
+    workload: 0, deliveredToday: 2, lastOppMins: 95, loc: { x: 400, y: 330 }, locState: "live",
+    phone: "04xx 555 666" },
+  { id: "d-tom",   name: "Tom Blake", initials: "TB", color: "#5b6470",
+    status: "off_shift", vehicle: "Van · WHT-233 (12 bags)", capability: "Standard",
+    workload: 0, deliveredToday: 0, lastOppMins: 1240, loc: { ...GEO.depot }, locState: "off",
+    phone: "04xx 666 777" }
+]);
+
+// ---- Orders ----
+// state: received | validation | unassigned | offered | accepted | collection |
+//        custody | loaded | enroute | approaching | attempted | delivered |
+//        partial | exception | reconciled
+const seedOrders = () => ([
+  {
+    id: "CS-1045", dwRef: "DW-88021", state: "unassigned", hero: true,
+    airline: "AP", flight: "AP412 SIN→MEL", slaHrs: 4,
+    bookedAt: mins(-38),
+    passenger: { name: "Sarah Mitchell", phone: "+61 4xx 909 121", email: "s.mitchell@example.test" },
+    address: "12 Acacia Grove", suburb: "South Yarra", geo: { ...GEO.suburbs["South Yarra"] },
+    window: null, priority: "SLA 4h", instructions: "Ring on arrival.",
+    approvedInstructions: ["Ring on arrival."],
+    bags: [
+      { tag: "AP123456", desc: "Large grey hard-shell", state: "expected" },
+      { tag: "AP123457", desc: "Navy duffel, red strap", state: "expected" },
+      { tag: "AP123458", desc: "Black cabin case", state: "expected" }
+    ],
+    driverId: null, otp: "4 8 2 9".split(" ").join(""), locked: false,
+    trackToken: "trk_9f27c1e8", eta: null, commEta: null
+  },
+  {
+    id: "CS-1044", dwRef: "DW-88019", state: "validation",
+    airline: "SX", flight: "SX88 AKL→MEL", slaHrs: 4,
+    bookedAt: mins(-21),
+    passenger: { name: "Liam O'Connor", phone: null, email: "liam.oc@example.test" },
+    address: "4/88 Harbour View Rd", suburb: "Williamstown", geo: { ...GEO.suburbs["Williamstown"] },
+    window: null, priority: "SLA 4h",
+    validationIssue: "Passenger mobile number missing from Digital Waybill order",
+    bags: [{ tag: "SX771204", desc: "Red soft case", state: "expected" }],
+    driverId: null, otp: "7315", locked: false, trackToken: "trk_2b81aa04", eta: null, commEta: null
+  },
+  {
+    id: "CS-1043", dwRef: "DW-88017", state: "enroute",
+    airline: "AP", flight: "AP208 LAX→MEL", slaHrs: 4,
+    bookedAt: mins(-140),
+    passenger: { name: "Emily Zhang", phone: "+61 4xx 818 435", email: "e.zhang@example.test" },
+    address: "290 Lygon St", suburb: "Carlton", geo: { ...GEO.suburbs["Carlton"] },
+    window: "10:00 – 11:00", priority: "SLA 4h", instructions: "Unit 7, buzz 07.",
+    approvedInstructions: ["Unit 7, buzz 07."],
+    bags: [
+      { tag: "AP555201", desc: "Green backpack", state: "loaded" },
+      { tag: "AP555202", desc: "Beige suitcase", state: "loaded" }
+    ],
+    driverId: "d-priya", otp: "9046", locked: true, lockReason: "Committed window 10:00–11:00",
+    trackToken: "trk_77d0c3f2", eta: "10:22", commEta: "10:22"
+  },
+  {
+    id: "CS-1042", dwRef: "DW-88015", state: "exception",
+    airline: "KL", flight: "KL235 PER→MEL", slaHrs: 4,
+    bookedAt: mins(-190),
+    passenger: { name: "Noah Patterson", phone: "+61 4xx 606 512", email: "n.patterson@example.test" },
+    address: "18 Fern Ct", suburb: "Kew", geo: { ...GEO.suburbs["Kew"] },
+    window: "08:30 – 09:30", priority: "SLA 4h",
+    exception: { type: "Passenger unavailable", at: mins(-24), owner: "Unassigned",
+      note: "No answer at door or phone. Bags secured in vehicle. Awaiting ops decision: reattempt vs return." },
+    bags: [{ tag: "KL209981", desc: "Silver hard case", state: "loaded" }],
+    driverId: "d-amir", otp: "1187", locked: false, trackToken: "trk_5e9ab077", eta: null, commEta: "09:05"
+  },
+  {
+    id: "CS-1041", dwRef: "DW-88012", state: "delivered",
+    airline: "SX", flight: "SX431 SYD→MEL", slaHrs: 4,
+    bookedAt: mins(-300),
+    passenger: { name: "Ava Romano", phone: "+61 4xx 505 218", email: "a.romano@example.test" },
+    address: "55 Beach Parade", suburb: "Brighton", geo: { ...GEO.suburbs["Brighton"] },
+    window: "07:30 – 08:30", priority: "SLA 4h",
+    bags: [{ tag: "SX448812", desc: "Blue suitcase", state: "delivered" },
+           { tag: "SX448813", desc: "Kids' ride-on case", state: "delivered" }],
+    driverId: "d-sofia", proof: { method: "One-time code", at: mins(-64), by: "Sofia Rinaldi", recipient: "Ava Romano" },
+    otp: "0000", locked: false, trackToken: "trk_31c6de10", eta: null, commEta: null, reconciled: false
+  },
+  {
+    id: "CS-1040", dwRef: "DW-88010", state: "partial",
+    airline: "AP", flight: "AP412 SIN→MEL", slaHrs: 4,
+    bookedAt: mins(-260),
+    passenger: { name: "Oliver Bennett", phone: "+61 4xx 404 777", email: "o.bennett@example.test" },
+    address: "9 Station St", suburb: "Box Hill", geo: { ...GEO.suburbs["Box Hill"] },
+    window: "08:00 – 09:00", priority: "SLA 4h",
+    exception: { type: "Partial delivery", at: mins(-55), owner: "Dispatcher",
+      note: "2 of 3 bags delivered. Bag AP390118 not located at collection — raised with ground handler." },
+    bags: [{ tag: "AP390116", desc: "Black suitcase", state: "delivered" },
+           { tag: "AP390117", desc: "Grey duffel", state: "delivered" },
+           { tag: "AP390118", desc: "Blue cabin case", state: "unresolved" }],
+    driverId: "d-amir", otp: "0000", locked: false, trackToken: "trk_88e4f921", eta: null, commEta: null
+  }
+]);
+
+// ---- Passenger request seeded pending on CS-1043 ----
+const seedRequests = () => ([
+  { id: "REQ-207", orderId: "CS-1043", at: mins(-9), state: "pending",
+    type: "Delivery instruction", detail: "If no answer, please leave with building concierge (ground floor)." ,
+    impact: "Recipient change → requires operations review (BR-016)"}
+]);
+
+// ---- Notifications ledger (seeded history) ----
+const seedNotifs = () => ([
+  { id: "NT-901", at: mins(-160), orderId: "CS-1043", channel: "sms", to: "+61 4xx 818 435",
+    event: "Instruction accepted", status: "delivered",
+    body: "Courier Stream: we've received the delivery instruction for your 2 bags from flight AP208. Track securely: cstr.au/t/77d0c3f2" },
+  { id: "NT-902", at: mins(-96), orderId: "CS-1043", channel: "sms", to: "+61 4xx 818 435",
+    event: "Loaded for delivery", status: "delivered",
+    body: "Your 2 bags are loaded for delivery. Confirmed window: 10:00–11:00 today." },
+  { id: "NT-903", at: mins(-96), orderId: "CS-1043", channel: "email", to: "e.zhang@example.test",
+    event: "Window confirmed", status: "delivered",
+    body: "Delivery window confirmed 10:00–11:00. Your driver will ring on arrival." },
+  { id: "NT-904", at: mins(-30), orderId: "CS-1042", channel: "sms", to: "+61 4xx 606 512",
+    event: "Attempt failed", status: "failed", retries: 1,
+    body: "We attempted delivery at 08:48 but couldn't reach you. Your bags are safe. Reply via your tracking link to rearrange." },
+  { id: "NT-905", at: mins(-64), orderId: "CS-1041", channel: "sms", to: "+61 4xx 505 218",
+    event: "Delivered", status: "delivered",
+    body: "Delivered ✓ Both bags received at 08:08 (code verified). Thanks for using Courier Stream." }
+]);
+
+// ---- Alerts ----
+const seedAlerts = () => ([
+  { id: "AL-1", sev: "crit", at: mins(-24), title: "Exception: passenger unavailable — CS-1042",
+    detail: "Amir attempted delivery in Kew at 08:48. No owner assigned yet. SLA breached at 09:30.",
+    action: "Assign owner, choose reattempt or return-to-base.", ack: false, ref: "CS-1042" },
+  { id: "AL-2", sev: "serious", at: mins(-55), title: "Partial delivery — CS-1040",
+    detail: "Bag AP390118 unresolved (not located at collection). Delivery must remain open (BR-009).",
+    action: "Chase ground handler; keep passenger informed.", ack: false, ref: "CS-1040" },
+  { id: "AL-3", sev: "serious", at: mins(-30), title: "SMS delivery failed — CS-1042",
+    detail: "Failed-attempt SMS to +61 4xx 606 512 failed (provider timeout). Tracking page still shows status.",
+    action: "Retry from Notifications panel.", ack: false, ref: "CS-1042" },
+  { id: "AL-4", sev: "warn", at: mins(-12), title: "Driver location stale — Amir Hassan",
+    detail: "No location update for 12 min during active work. Showing last reliable position (not live).",
+    action: "Call driver if it persists.", ack: false, ref: "d-amir" },
+  { id: "AL-5", sev: "warn", at: mins(-21), title: "Validation required — CS-1044",
+    detail: "Passenger mobile missing from DW-88019. Cannot auto-assign until resolved (ORD-005).",
+    action: "Obtain contact from ground handler or record authorised exception.", ack: false, ref: "CS-1044" }
+]);
+
+// ---- Integration health ----
+const seedIntegrations = () => ([
+  { id: "dw", name: "Digital Waybill", mode: "Polling · every 2 min (simulated)", state: "ok",
+    detail: "Last poll 09:10 · 6 orders in sync · no webhook/write-back (per confirmed API scope)" },
+  { id: "sita", name: "SITA / WorldTracer", mode: "Simulated feed", state: "sim",
+    detail: "Aviation journey evidence shown where available. Production access requires airline sponsorship." },
+  { id: "sms", name: "SMS provider", mode: "Preview only — nothing is sent", state: "warn",
+    detail: "1 failed message awaiting retry (NT-904)." },
+  { id: "email", name: "Email provider", mode: "Preview only — nothing is sent", state: "ok",
+    detail: "All messages delivered." },
+  { id: "push", name: "Push notifications", mode: "Preview only — nothing is sent", state: "ok",
+    detail: "Driver app notifications operating normally." }
+]);
+
+// ---- Reconciliation ----
+const seedRecon = () => ([
+  { orderId: "CS-1041", dwRef: "DW-88012", field: "Status", dw: "PickedUp", cs: "Delivered (proof: OTP)",
+    state: "mismatch", note: "DW not yet updated — write-back unavailable; double-entry pending." },
+  { orderId: "CS-1040", dwRef: "DW-88010", field: "Bag count", dw: "3 bags", cs: "2 delivered / 1 unresolved",
+    state: "mismatch", note: "Partial delivery — keep open until bag AP390118 resolved." },
+  { orderId: "CS-1043", dwRef: "DW-88017", field: "—", dw: "Dispatched", cs: "En route", state: "ok", note: "In sync." }
+]);
+
+// ---- SITA simulated events for hero order ----
+const SITA_EVENTS = [
+  { t: "05:41", ev: "CHECKED_IN", at: "SIN T1" },
+  { t: "06:05", ev: "LOADED_ON_AIRCRAFT — AP412", at: "SIN" },
+  { t: "—",     ev: "MISHANDLED → EXPECTED MEL (delayed arrival)", at: "WorldTracer AHL MELAP12345" },
+  { t: "08:19", ev: "ARRIVED MEL · cleared customs", at: "MEL" },
+  { t: "08:34", ev: "Delivery order raised in Digital Waybill", at: "Ground handler → DW-88021" }
+];
+
+// A pending DW order that "Poll now" imports live in the demo
+const POLLABLE_ORDER = {
+  id: "CS-1046", dwRef: "DW-88024", state: "unassigned",
+  airline: "KL", flight: "KL77 BNE→MEL", slaHrs: 4,
+  bookedAt: null, // stamped at import
+  passenger: { name: "Mia Delacroix", phone: "+61 4xx 717 260", email: "m.delacroix@example.test" },
+  address: "31 Gallery Lane", suburb: "Fitzroy", geo: { ...GEO.suburbs["Fitzroy"] },
+  window: null, priority: "SLA 4h", instructions: "Apartment 12, second floor.",
+  approvedInstructions: ["Apartment 12, second floor."],
+  bags: [{ tag: "KL318842", desc: "Tan leather suitcase", state: "expected" },
+         { tag: "KL318843", desc: "Guitar case (fragile)", state: "expected" }],
+  driverId: null, otp: "6620", locked: false, trackToken: "trk_c40d99ab", eta: null, commEta: null
+};
+
+// helper: sim-time minutes offset from SIM_START
+function mins(m) { return new Date(SIM_START.getTime() + m * 60000); }
+
+
+/* ============================================================
+   State store, event ledger, simulation engine
+   ============================================================ */
+"use strict";
+
+const S = {
+  now: new Date(SIM_START),
+  paused: false,
+  speed: 1,                 // sim minutes per real second
+  role: "home",
+  drivers: seedDrivers(),
+  orders: seedOrders(),
+  requests: seedRequests(),
+  notifs: seedNotifs(),
+  alerts: seedAlerts(),
+  integrations: seedIntegrations(),
+  recon: seedRecon(),
+  ledger: [],
+  polledExtra: false,
+  duplicatePollCount: 0,
+  hero: {                    // the guided golden-path order CS-1045
+    stage: "start",          // start → checkedin → assigned → accepted → collecting →
+                             // custody → loaded → enroute → approaching → arrived → delivered
+    scans: {},               // tag → scanned|fallback
+    wrongScanTried: false, dupScanTried: false,
+    routeOrder: null,        // driver's chosen stop order
+    startPoint: "Courier Stream Depot, Tullamarine",
+    progress: 0,             // 0..1 along route while enroute
+    etaDriftDone: false,
+    sigData: null,
+    proofMethod: null
+  },
+  guideOpen: false,
+  guideDone: {},
+  passengerRequestUsed: false,
+  driverTab: "route",
+  passengerScreen: "track",  // track | request
+  websitePage: "home",
+  dispatchTab: "queue"
+};
+
+// ---------- utilities ----------
+const $ = (sel, root) => (root || document).querySelector(sel);
+const $$ = (sel, root) => Array.from((root || document).querySelectorAll(sel));
+const pad = n => String(n).padStart(2, "0");
+const fmtT = d => d ? `${pad(d.getHours())}:${pad(d.getMinutes())}` : "—";
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const order = id => S.orders.find(o => o.id === id);
+const driver = id => S.drivers.find(d => d.id === id);
+const heroOrder = () => order("CS-1045");
+const alexD = () => driver("d-alex");
+
+function toast(msg, kind) {
+  const box = $("#toasts");
+  while (box.children.length >= 3) box.firstChild.remove();
+  const t = document.createElement("div");
+  t.className = "toast" + (kind ? " t-" + kind : "");
+  t.innerHTML = msg;
+  box.appendChild(t);
+  setTimeout(() => { t.style.opacity = "0"; t.style.transition = "opacity .4s"; }, 3400);
+  setTimeout(() => t.remove(), 3900);
+}
+
+function audit(actor, action, ref) {
+  S.ledger.unshift({ at: new Date(S.now), actor, action, ref: ref || "" });
+}
+
+function pushAlert(sev, title, detail, action, ref) {
+  S.alerts.unshift({ id: "AL-" + (100 + S.alerts.length), sev, at: new Date(S.now), title, detail, action, ack: false, ref });
+}
+
+function pushNotif(orderId, channel, to, event, body, status) {
+  S.notifs.unshift({
+    id: "NT-" + (910 + S.notifs.length), at: new Date(S.now),
+    orderId, channel, to, event, body, status: status || "delivered"
+  });
+}
+
+// ---------- modal ----------
+function openModal(title, bodyHtml, footHtml) {
+  $("#modal-title").textContent = title;
+  $("#modal-body").innerHTML = bodyHtml;
+  $("#modal-foot").innerHTML = footHtml || `<button class="btn btn-ghost" onclick="closeModal()">Close</button>`;
+  $("#modal-veil").classList.add("open");
+}
+function closeModal() { $("#modal-veil").classList.remove("open"); }
+
+// ---------- sim clock ----------
+function simTick() {
+  if (S.paused) return;
+  S.now = new Date(S.now.getTime() + S.speed * 60000);
+  progressBackground();
+  progressHero();
+  renderClock();
+  renderView();
+}
+
+function renderClock() {
+  $("#sim-time").textContent = fmtT(S.now);
+}
+
+// Background actors: Priya progresses CS-1043 to delivered; Amir's staleness grows.
+function progressBackground() {
+  const o = order("CS-1043"), p = driver("d-priya");
+  if (o && (o.state === "enroute" || o.state === "approaching")) {
+    // move Priya toward Carlton
+    const tgt = o.geo, dx = tgt.x - p.loc.x, dy = tgt.y - p.loc.y;
+    const dist = Math.hypot(dx, dy);
+    if (dist < 12) {
+      if (o.state === "enroute") {
+        o.state = "approaching";
+        pushNotif(o.id, "sms", o.passenger.phone, "Driver approaching",
+          "Your Courier Stream driver is approaching with your 2 bags. ETA ~10 min. " + (o.approvedInstructions.slice(-1)[0] || ""));
+        audit("System", "CS-1043 approaching — passenger notified", "NOT-005");
+      } else if (dist < 4) {
+        o.state = "delivered";
+        o.bags.forEach(b => b.state = "delivered");
+        o.proof = { method: "One-time code", at: new Date(S.now), by: "Priya Sharma", recipient: "Emily Zhang" };
+        p.status = "available"; p.workload = Math.max(0, p.workload - 1); p.deliveredToday++;
+        pushNotif(o.id, "sms", o.passenger.phone, "Delivered",
+          "Delivered ✓ Both bags received (code verified) at " + fmtT(S.now) + ". Thank you.");
+        audit("Priya Sharma", "CS-1043 delivered with OTP proof", "POD-003");
+        const r = S.recon.find(x => x.orderId === "CS-1043");
+        if (r) { r.state = "mismatch"; r.field = "Status"; r.dw = "Dispatched"; r.cs = "Delivered (proof: OTP)"; r.note = "Write-back unavailable — double-entry pending."; }
+      }
+    }
+    if (o.state !== "delivered") {
+      const step = Math.min(dist, 6 * S.speed);
+      p.loc.x += dx / dist * step; p.loc.y += dy / dist * step;
+    }
+  }
+  const a = driver("d-amir");
+  if (a.locState === "stale") a.staleMins = (a.staleMins || 12) + S.speed;
+}
+
+// Hero order en-route progression + ETA drift event
+function progressHero() {
+  const h = S.hero, o = heroOrder(), me = alexD();
+  if (!o) return;
+  if (h.stage === "enroute" || h.stage === "approaching") {
+    h.progress = Math.min(1, h.progress + 0.012 * S.speed);
+    const path = heroPath();
+    const pos = pointAlong(path, h.progress);
+    me.loc.x = pos.x; me.loc.y = pos.y;
+
+    // ETA drift: at 35% progress, traffic adds 22 min → exceeds 15-min threshold → notify
+    if (!h.etaDriftDone && h.progress > 0.35) {
+      h.etaDriftDone = true;
+      const oldEta = o.commEta;
+      const nd = new Date(S.now.getTime() + 42 * 60000);
+      o.eta = fmtT(nd); o.commEta = o.eta;
+      o.window = fmtT(new Date(nd.getTime() - 10 * 60000)) + " – " + fmtT(new Date(nd.getTime() + 50 * 60000));
+      pushNotif(o.id, "sms", o.passenger.phone, "ETA changed (>15 min)",
+        `Traffic update: your delivery window is now ${o.window}. Previous ETA ${oldEta}. Track live: cstr.au/t/9f27c1e8`);
+      pushAlert("warn", "ETA drift on CS-1045 (+22 min)", "Citybound congestion on route. New comm. window " + o.window + ". Passenger notified (threshold >15 min, BR-023).", "No action unless SLA at risk.", "CS-1045");
+      audit("System", "CS-1045 ETA moved +22 min → passenger re-notified (NOT-006)", "BR-023");
+      toast("⏱️ Simulated traffic: CS-1045 ETA +22 min — passenger notified (15-min rule)", "warn");
+    }
+    if (h.stage === "enroute" && h.progress >= 0.8) {
+      h.stage = "approaching"; o.state = "approaching";
+      pushNotif(o.id, "sms", o.passenger.phone, "Driver approaching",
+        "Alex from Courier Stream is approaching with your 3 bags. " + (o.approvedInstructions.slice(-1)[0] || ""));
+      pushNotif(o.id, "push", "Driver app", "Approaching stop", "Passenger notified. Instructions: " + (o.approvedInstructions.slice(-1)[0] || "—"));
+      audit("System", "CS-1045 approaching — approximate location now visible to passenger (BR-013)", "PAS-005");
+      toast("📍 CS-1045: driver approaching — passenger can now see approximate location");
+    }
+    if (h.progress >= 1 && h.stage === "approaching") {
+      h.stage = "arrived";
+      toast("🏠 Arrived at 12 Acacia Grove — switch to Driver view to complete handover");
+    }
+  }
+}
+
+function heroPath() {
+  const o = heroOrder();
+  return [ { ...GEO.airport }, { x: 380, y: 200 }, { x: 470, y: 290 }, { x: 520, y: 350 }, { ...o.geo } ];
+}
+function pointAlong(pts, t) {
+  const segs = []; let total = 0;
+  for (let i = 0; i < pts.length - 1; i++) { const L = Math.hypot(pts[i+1].x - pts[i].x, pts[i+1].y - pts[i].y); segs.push(L); total += L; }
+  let d = t * total;
+  for (let i = 0; i < segs.length; i++) {
+    if (d <= segs[i]) { const f = segs[i] ? d / segs[i] : 0;
+      return { x: pts[i].x + (pts[i+1].x - pts[i].x) * f, y: pts[i].y + (pts[i+1].y - pts[i].y) * f }; }
+    d -= segs[i];
+  }
+  return { ...pts[pts.length - 1] };
+}
+
+// ---------- derived metrics ----------
+function metrics() {
+  const os = S.orders;
+  const active = os.filter(o => !["delivered", "reconciled"].includes(o.state)).length;
+  const atRisk = os.filter(o => o.state === "exception" || o.state === "partial" || o.id === "CS-1044").length;
+  const bagsToday = os.reduce((n, o) => n + o.bags.length, 0);
+  const delivered = os.filter(o => o.state === "delivered").length;
+  const checkedIn = S.drivers.filter(d => !["off_shift"].includes(d.status)).length;
+  const unacked = S.alerts.filter(a => !a.ack).length;
+  const failedNotifs = S.notifs.filter(n => n.status === "failed").length;
+  const mismatches = S.recon.filter(r => r.state === "mismatch").length;
+  return { active, atRisk, bagsToday, delivered, checkedIn, unacked, failedNotifs, mismatches };
+}
+
+const STATE_META = {
+  received:   ["Received from DW", "b-neutral"],
+  validation: ["Validation required", "b-warn"],
+  unassigned: ["Unassigned", "b-navy"],
+  offered:    ["Assigned · offered", "b-blue"],
+  accepted:   ["Driver accepted", "b-blue"],
+  collection: ["Collection in progress", "b-blue"],
+  custody:    ["Custody acquired", "b-blue"],
+  loaded:     ["Loaded", "b-blue"],
+  enroute:    ["En route", "b-blue"],
+  approaching:["Approaching", "b-blue"],
+  attempted:  ["Attempt failed", "b-serious"],
+  delivered:  ["Delivered ✓", "b-good"],
+  partial:    ["Partially delivered", "b-serious"],
+  exception:  ["Exception", "b-crit"],
+  reconciled: ["Reconciled", "b-good"]
+};
+function stateBadge(st) {
+  const m = STATE_META[st] || [st, "b-neutral"];
+  return `<span class="badge ${m[1]}">${m[0]}</span>`;
+}
+
+const DRIVER_STATUS = {
+  off_shift: ["Off shift", "#8b95a1"], available: ["Available", "#0ca30c"],
+  assigned: ["Assigned", "#2a78d6"], on_route: ["On route", "#2a78d6"],
+  on_break: ["On break", "#fab219"], checked_in: ["Checked in", "#0ca30c"]
+};
+
+
+/* ============================================================
+   Abstract Melbourne operations map (SVG) — clearly simulated
+   ============================================================ */
+"use strict";
+
+function mapSVG(opts) {
+  opts = opts || {};
+  const showRoutes = opts.routes !== false;
+  const passengerMode = opts.passenger || false;
+  const h = S.hero, hero = heroOrder();
+
+  let dots = "";
+  if (!passengerMode) {
+    S.drivers.forEach(d => {
+      if (d.status === "off_shift" && d.id !== "d-alex") return;
+      if (d.id === "d-alex" && !["enroute","approaching","arrived","loaded","custody","collecting"].includes(h.stage) && alexD().status === "off_shift") return;
+      const stale = d.locState === "stale";
+      const off = d.locState === "off";
+      const fill = off ? "#a7b0ba" : stale ? "#c98500" : d.color;
+      dots += `<g>
+        ${(!off && !stale) ? `<circle cx="${d.loc.x}" cy="${d.loc.y}" r="8" fill="${fill}" opacity=".35" class="pulse-ring"/>` : ""}
+        <circle class="drv-dot" cx="${d.loc.x}" cy="${d.loc.y}" r="9" fill="${fill}" stroke="#fff" stroke-width="2.5"/>
+        <text x="${d.loc.x}" y="${d.loc.y + 3.5}" text-anchor="middle" font-size="8" font-weight="700" fill="#fff">${d.initials}</text>
+        <text x="${d.loc.x}" y="${d.loc.y - 14}" text-anchor="middle" font-size="9.5" font-weight="650" fill="#33404d">${d.name.split(" ")[0]}${stale ? " · stale" : ""}</text>
+      </g>`;
+    });
+  } else {
+    // passenger sees only an approximate zone while approaching
+    if (h.stage === "approaching" || h.stage === "arrived") {
+      const me = alexD();
+      dots += `<circle cx="${me.loc.x}" cy="${me.loc.y}" r="34" fill="#2a78d6" opacity=".14"/>
+        <circle cx="${me.loc.x}" cy="${me.loc.y}" r="20" fill="#2a78d6" opacity=".22"/>
+        <circle cx="${me.loc.x}" cy="${me.loc.y}" r="7" fill="#2a78d6" stroke="#fff" stroke-width="2"/>
+        <text x="${me.loc.x}" y="${me.loc.y - 26}" text-anchor="middle" font-size="10" font-weight="700" fill="#1c5cab">Driver nearby (approx.)</text>`;
+    }
+  }
+
+  // destination pins
+  let pins = "";
+  const pinOrders = passengerMode ? [hero] : S.orders.filter(o => !["delivered"].includes(o.state));
+  pinOrders.forEach(o => {
+    if (!o || !o.geo) return;
+    const col = o.state === "exception" ? "#d03b3b" : o.state === "partial" ? "#ec835a" : "#143a5f";
+    pins += `<g>
+      <path d="M ${o.geo.x} ${o.geo.y} m 0 -2 c -7 -9 -7 -16 0 -16 c 7 0 7 7 0 16 z" fill="${col}" stroke="#fff" stroke-width="1.4"/>
+      <circle cx="${o.geo.x}" cy="${o.geo.y - 11.5}" r="2.6" fill="#fff"/>
+    </g>`;
+  });
+
+  // hero route line
+  let route = "";
+  if (showRoutes && ["loaded","enroute","approaching","arrived"].includes(h.stage)) {
+    const pts = heroPath().map(p => `${p.x},${p.y}`).join(" ");
+    route = `<polyline points="${pts}" fill="none" stroke="#2a78d6" stroke-width="3" stroke-dasharray="7 6" stroke-linecap="round" opacity=".75"/>`;
+  }
+
+  const suburbLabels = Object.entries(GEO.suburbs).map(([n, p]) =>
+    `<text x="${p.x}" y="${p.y + 18}" text-anchor="middle" font-size="9" fill="#7d8894" font-weight="600">${n}</text>`).join("");
+
+  return `
+  <div class="mapwrap">
+  <svg viewBox="0 0 1000 640" role="img" aria-label="Simulated Melbourne operations map">
+    <rect width="1000" height="640" fill="#e4ecf1"/>
+    <path d="M 0 640 L 0 520 Q 140 470 250 520 Q 360 570 470 545 Q 600 515 640 640 Z" fill="#bcd6e6"/>
+    <text x="250" y="605" font-size="13" fill="#7c9cb3" font-weight="650" font-style="italic">Port Phillip Bay</text>
+    <g stroke="#cdd8e0" stroke-width="2.5" fill="none" opacity=".8">
+      <path d="M 235 105 Q 330 200 470 300 Q 520 340 545 430"/>
+      <path d="M 120 300 Q 400 320 780 305"/>
+      <path d="M 500 120 Q 505 300 520 470"/>
+      <path d="M 330 300 Q 480 400 700 430"/>
+      <path d="M 235 105 Q 420 130 620 170 Q 740 195 830 260"/>
+    </g>
+    <g stroke="#dde5eb" stroke-width="1.4" fill="none" opacity=".7">
+      <path d="M 340 220 L 545 190"/><path d="M 590 340 L 660 300 L 760 310"/>
+      <path d="M 400 330 L 390 440"/><path d="M 570 400 L 555 520"/>
+    </g>
+    <g>
+      <rect x="193" y="66" width="120" height="30" rx="8" fill="#143a5f"/>
+      <text x="253" y="85" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">✈ MEL Airport</text>
+      <rect x="262" y="150" width="86" height="24" rx="7" fill="#fff" stroke="#c9d4dd"/>
+      <text x="305" y="166" text-anchor="middle" font-size="9.5" font-weight="700" fill="#33404d">🏢 CS Depot</text>
+      <circle cx="500" cy="330" r="5" fill="#5b6b79"/>
+      <text x="500" y="318" text-anchor="middle" font-size="10" fill="#5b6b79" font-weight="700">CBD</text>
+    </g>
+    ${suburbLabels}
+    ${route}
+    ${pins}
+    ${dots}
+  </svg>
+  <div class="map-sim"><span class="sim-chip">◈ SIMULATED DATA</span></div>
+  ${passengerMode ? "" : `<div class="map-legend">
+    <div class="lg"><span class="statusdot" style="background:#0ca30c"></span> Live location</div>
+    <div class="lg"><span class="statusdot" style="background:#c98500"></span> Stale (&gt;10 min)</div>
+    <div class="lg"><span style="font-size:12px">📍</span> Active delivery</div>
+  </div>`}
+  </div>`;
+}
+
+
+/* ============================================================
+   OWNER VIEW — Vivek's command centre
+   ============================================================ */
+"use strict";
+
+function renderOwner() {
+  const m = metrics();
+  const el = $("#view-owner");
+  el.innerHTML = `
+  <div class="view-head">
+    <div>
+      <h1>Good morning, Vivek 👋</h1>
+      <div class="sub">Complete operational picture · ${fmtT(S.now)} · Melbourne <span class="sim-chip" style="margin-left:6px">◈ SIMULATED DATA</span></div>
+    </div>
+    <div style="display:flex;gap:9px">
+      <button class="btn btn-ghost btn-sm" onclick="showAudit()">🧾 Audit trail</button>
+      <button class="btn btn-primary btn-sm" onclick="setRole('dispatch')">Open dispatch console →</button>
+    </div>
+  </div>
+
+  <div class="grid cols-4">
+    ${kpi("Active deliveries", m.active, "in progress right now", "#2a78d6")}
+    ${kpi("At risk / exceptions", m.atRisk, m.atRisk ? "needs a decision" : "all clear", m.atRisk ? "#d03b3b" : "#0ca30c")}
+    ${kpi("Bags in custody chain", m.bagsToday, `${m.delivered} orders delivered today`, "#143a5f")}
+    ${kpi("Drivers on shift", `${m.checkedIn}<small>/${S.drivers.length}</small>`, "fair-assignment pool", "#0a7d6b")}
+  </div>
+
+  <div class="grid cols-3" style="margin-top:16px">
+    <div class="card span-2">
+      <div class="card-h"><h3>Live operations map</h3><span class="spacer"></span>
+        <span class="xs muted">Exact driver location — authorised staff only (BR-012)</span></div>
+      <div class="card-b flush">${mapSVG()}</div>
+    </div>
+
+    <div class="card">
+      <div class="card-h"><h3>Alerts</h3><span class="badge ${m.unacked ? "b-crit" : "b-good"}">${m.unacked} unacknowledged</span></div>
+      <div class="card-b flush" style="max-height:434px;overflow-y:auto">
+        ${S.alerts.map(alertRow).join("") || `<div class="empty">No alerts</div>`}
+      </div>
+    </div>
+  </div>
+
+  <div class="grid cols-3" style="margin-top:16px">
+    <div class="card span-2">
+      <div class="card-h"><h3>Delivery pipeline — every order, every state</h3>
+        <span class="spacer"></span><span class="xs muted">Click any card for full custody history</span></div>
+      <div class="card-b">${pipeline()}</div>
+    </div>
+
+    <div class="card">
+      <div class="card-h"><h3>Driver board</h3></div>
+      <div class="card-b flush">
+        ${S.drivers.map(drvRow).join("")}
+      </div>
+    </div>
+  </div>
+
+  <div class="grid cols-3" style="margin-top:16px">
+    <div class="card">
+      <div class="card-h"><h3>Integration health</h3></div>
+      <div class="card-b flush">${S.integrations.map(intRow).join("")}</div>
+    </div>
+    <div class="card">
+      <div class="card-h"><h3>Today at a glance</h3></div>
+      <div class="card-b">
+        ${ownerChart()}
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-h"><h3>Reconciliation with Digital Waybill</h3>
+        <span class="badge ${m.mismatches ? "b-serious" : "b-good"}">${m.mismatches} mismatches</span></div>
+      <div class="card-b flush">
+        ${S.recon.map(r => `
+          <div style="padding:10px 16px;border-bottom:1px solid var(--line)">
+            <div style="display:flex;justify-content:space-between;gap:8px">
+              <b class="ref">${r.orderId} · ${r.dwRef}</b>
+              ${r.state === "ok" ? `<span class="badge b-good">In sync</span>` : `<span class="badge b-serious">${esc(r.field)} differs</span>`}
+            </div>
+            ${r.state !== "ok" ? `<div class="small dim" style="margin-top:3px">DW: <b>${esc(r.dw)}</b> · Courier Stream: <b>${esc(r.cs)}</b></div>` : ""}
+            <div class="xs muted" style="margin-top:2px">${esc(r.note)}</div>
+          </div>`).join("")}
+        <div style="padding:9px 16px"><span class="xs muted">Operational completion ≠ financial closure (BR-027). Differences stay visible until reconciled.</span></div>
+      </div>
+    </div>
+  </div>`;
+}
+
+function kpi(label, value, foot, accent) {
+  return `<div class="card kpi">
+    <span class="k-accent" style="background:${accent}"></span>
+    <div class="k-label">${label}</div>
+    <div class="k-value mono">${value}</div>
+    <div class="k-foot">${foot}</div>
+  </div>`;
+}
+
+function alertRow(a) {
+  const ic = { crit: "⛔", serious: "⚠️", warn: "🟡", info: "ℹ️" }[a.sev];
+  return `<div class="alert-row ${a.ack ? "acked" : ""}">
+    <div class="sev sev-${a.sev}">${ic}</div>
+    <div class="alert-body">
+      <div class="t">${esc(a.title)}</div>
+      <div class="d">${esc(a.detail)}</div>
+      <div class="m"><span>▸ ${esc(a.action)}</span><span class="mono">${fmtT(a.at)}</span></div>
+    </div>
+    ${a.ack ? `<span class="badge b-neutral">Acked</span>`
+      : `<button class="btn btn-ghost btn-sm" onclick="ackAlert('${a.id}')">Acknowledge</button>`}
+  </div>`;
+}
+function ackAlert(id) {
+  const a = S.alerts.find(x => x.id === id);
+  if (a) { a.ack = true; audit("Vivek (Owner)", "Acknowledged alert: " + a.title, a.id); renderView(); }
+}
+
+function pipeline() {
+  const cols = [
+    ["Needs attention", ["validation", "exception", "partial"]],
+    ["Unassigned", ["unassigned", "received"]],
+    ["Assigned", ["offered", "accepted", "collection"]],
+    ["In custody", ["custody", "loaded"]],
+    ["On the road", ["enroute", "approaching", "attempted"]],
+    ["Delivered", ["delivered", "reconciled"]]
+  ];
+  return `<div class="pipe">` + cols.map(([name, states]) => {
+    const os = S.orders.filter(o => states.includes(o.state));
+    return `<div class="pipe-col">
+      <div class="p-h"><span>${name}</span><span class="p-n">${os.length}</span></div>
+      ${os.map(o => `<div class="pipe-card" onclick="showOrder('${o.id}')">
+          <div class="pc-ref">${o.id}</div>
+          <div class="pc-sub">${o.suburb} · ${o.bags.length} bag${o.bags.length > 1 ? "s" : ""} · ${AIRLINES[o.airline].name}</div>
+          <div style="margin-top:5px">${stateBadge(o.state)}</div>
+        </div>`).join("") || `<div class="xs muted" style="text-align:center;padding:8px 0">—</div>`}
+    </div>`;
+  }).join("") + `</div>`;
+}
+
+function drvRow(d) {
+  const st = DRIVER_STATUS[d.status] || [d.status, "#888"];
+  const loc = d.locState === "live" ? `<span class="loc-fresh" style="color:var(--good-text)">● live</span>`
+    : d.locState === "stale" ? `<span class="loc-fresh" style="color:var(--warn-text)">● stale ${Math.round(d.staleMins || 10)}m</span>`
+    : `<span class="loc-fresh" style="color:var(--ink-3)">○ off shift</span>`;
+  return `<div class="drvcard">
+    <div class="avatar" style="background:${d.color}">${d.initials}</div>
+    <div class="drv-info">
+      <div class="n">${d.name}${d.role === "you" ? ` <span class="badge b-blue" style="margin-left:4px">demo driver</span>` : ""}</div>
+      <div class="s">${d.vehicle} · ${d.workload} active · ${d.deliveredToday} delivered</div>
+    </div>
+    <div style="text-align:right">
+      <div class="small" style="font-weight:650;color:${st[1]}">${st[0]}</div>
+      <div>${loc}</div>
+    </div>
+  </div>`;
+}
+
+function intRow(i) {
+  const b = i.state === "ok" ? `<span class="badge b-good">Operating</span>`
+    : i.state === "warn" ? `<span class="badge b-serious">Degraded</span>`
+    : `<span class="badge b-warn">Simulated</span>`;
+  return `<div style="padding:11px 16px;border-bottom:1px solid var(--line)">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+      <b class="small">${i.name}</b>${b}
+    </div>
+    <div class="xs muted" style="margin-top:3px">${i.mode}</div>
+    <div class="xs dim" style="margin-top:2px">${i.detail}</div>
+  </div>`;
+}
+
+// Simple direct-labeled bar chart (dataviz: thin marks, labels, no legend needed - single series)
+function ownerChart() {
+  const rows = [
+    ["Delivered", S.orders.filter(o => o.state === "delivered").length, "var(--good)"],
+    ["On the road", S.orders.filter(o => ["enroute","approaching","loaded"].includes(o.state)).length, "var(--s1)"],
+    ["Awaiting assignment", S.orders.filter(o => ["unassigned","received"].includes(o.state)).length, "#143a5f"],
+    ["Exceptions open", S.orders.filter(o => ["exception","partial"].includes(o.state)).length, "var(--crit)"],
+    ["Validation queue", S.orders.filter(o => o.state === "validation").length, "var(--warn)"]
+  ];
+  const max = Math.max(...rows.map(r => r[1]), 1);
+  return rows.map(([l, v, c]) => `
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:9px">
+      <span class="small" style="width:132px;color:var(--ink-2)">${l}</span>
+      <div class="bar" style="flex:1"><i style="width:${(v / max) * 100}%;background:${c}"></i></div>
+      <b class="mono" style="width:18px;text-align:right">${v}</b>
+    </div>`).join("") + `
+    <div class="divider"></div>
+    <div class="kv"><span class="k">On-time (today)</span><span class="v" style="color:var(--good-text)">94% · 2-wk avg 91%</span></div>
+    <div class="kv"><span class="k">First-attempt success</span><span class="v">89%</span></div>
+    <div class="kv"><span class="k">Scan compliance</span><span class="v">100% (fallbacks: 1)</span></div>
+    <div class="kv"><span class="k">Avg booking → delivered</span><span class="v">2 h 41 m of 4 h SLA</span></div>`;
+}
+
+// ---------- order detail modal (custody history) ----------
+function showOrder(id) {
+  const o = order(id); if (!o) return;
+  const d = o.driverId ? driver(o.driverId) : null;
+  const custody = custodyTimeline(o);
+  openModal(`${o.id} — ${o.passenger.name}`, `
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">
+      ${stateBadge(o.state)}
+      <span class="badge b-navy">${AIRLINES[o.airline].name} · ${o.flight}</span>
+      <span class="badge b-neutral">DW ref ${o.dwRef}</span>
+      ${o.locked ? `<span class="badge b-warn">🔒 ${esc(o.lockReason || "Locked stop")}</span>` : ""}
+    </div>
+    <div class="kv"><span class="k">Deliver to</span><span class="v">${esc(o.address)}, ${o.suburb}</span></div>
+    <div class="kv"><span class="k">Window / SLA</span><span class="v">${o.window || "not yet confirmed"} · ${o.slaHrs} h from booking</span></div>
+    <div class="kv"><span class="k">Driver</span><span class="v">${d ? d.name : "—"}</span></div>
+    <div class="kv"><span class="k">Bags</span><span class="v">${o.bags.length}</span></div>
+    <div class="divider"></div>
+    <h4 class="small" style="margin-bottom:7px">Bag-level state (each bag tracked separately — BAG-001)</h4>
+    ${o.bags.map(b => `<div class="bagrow ${b.state === "delivered" || b.state === "scanned" || b.state === "loaded" ? "scanned" : b.state === "unresolved" ? "excep" : ""}">
+        <div class="bag-ic">🧳</div>
+        <div style="flex:1"><div class="tag">${b.tag}</div><div class="d">${esc(b.desc)}</div></div>
+        <span class="badge ${b.state === "delivered" ? "b-good" : b.state === "unresolved" ? "b-crit" : b.state === "expected" ? "b-neutral" : "b-blue"}">${b.state}</span>
+      </div>`).join("")}
+    ${o.exception ? `<div class="divider"></div>
+      <div class="card" style="background:var(--crit-bg);border-color:#f0c6c6;padding:11px 13px">
+        <b class="small">⛔ ${esc(o.exception.type)}</b>
+        <div class="small dim" style="margin-top:3px">${esc(o.exception.note)}</div>
+        <div class="xs muted" style="margin-top:3px">Owner: ${esc(o.exception.owner)} · ${fmtT(o.exception.at)}</div>
+      </div>` : ""}
+    ${o.proof ? `<div class="divider"></div>
+      <div class="card" style="background:var(--good-bg);border-color:#bfe3bf;padding:11px 13px">
+        <b class="small">✅ Proof of delivery</b>
+        <div class="small dim" style="margin-top:3px">${o.proof.method} · recipient ${esc(o.proof.recipient)} · by ${esc(o.proof.by)} at ${fmtT(o.proof.at)}</div>
+        <div class="xs muted" style="margin-top:2px">Immutable record — corrections append, never replace (POD-007)</div>
+      </div>` : ""}
+    <div class="divider"></div>
+    <h4 class="small" style="margin-bottom:7px">Event & custody history (nothing can be silently deleted — OPS-006)</h4>
+    ${custody}
+  `);
+}
+
+function custodyTimeline(o) {
+  const events = [];
+  events.push({ t: fmtT(o.bookedAt), e: `Order imported from Digital Waybill (${o.dwRef}) — duplicate-safe import (ORD-002)` });
+  if (o.state === "validation") events.push({ t: fmtT(o.bookedAt), e: "⚠ Validation hold: " + o.validationIssue });
+  if (o.id === "CS-1045") {
+    SITA_EVENTS.forEach(s => events.push({ t: s.t, e: `SITA (simulated): ${s.ev} — ${s.at}` }));
+  }
+  S.ledger.slice().reverse().forEach(l => {
+    if ((l.action || "").includes(o.id)) events.push({ t: fmtT(l.at), e: `${l.actor}: ${l.action}` });
+  });
+  if (o.proof) events.push({ t: fmtT(o.proof.at), e: `Delivered — ${o.proof.method}, recipient ${o.proof.recipient}` });
+  return events.map(ev => `<div class="audit-line"><time>${ev.t}</time><span>${esc(ev.e)}</span></div>`).join("");
+}
+
+function showAudit() {
+  openModal("Audit trail — every privileged action is attributable", `
+    <div class="small muted" style="margin-bottom:10px">Assignment overrides, approvals, corrections and custody events append here. History is never rewritten (BR-008).</div>
+    ${S.ledger.length ? S.ledger.map(l => `<div class="audit-line"><time>${fmtT(l.at)}</time><span><b>${esc(l.actor)}</b> — ${esc(l.action)}${l.ref ? ` <span class="muted">(${esc(l.ref)})</span>` : ""}</span></div>`).join("")
+      : `<div class="empty">No actions yet this session — try assigning a driver or approving a request.</div>`}
+  `);
+}
+
+
+/* ============================================================
+   DISPATCHER VIEW — validation, assignment, approvals,
+   notifications, import
+   ============================================================ */
+"use strict";
+
+function renderDispatch() {
+  const el = $("#view-dispatch");
+  const pending = S.requests.filter(r => r.state === "pending").length;
+  const failed = S.notifs.filter(n => n.status === "failed").length;
+  const tabs = [
+    ["queue", `Work queue`],
+    ["approvals", `Passenger requests${pending ? ` (${pending})` : ""}`],
+    ["notifs", `Notifications${failed ? ` (${failed} failed)` : ""}`],
+    ["import", `Digital Waybill import`]
+  ];
+  el.innerHTML = `
+  <div class="view-head">
+    <div>
+      <h1>Dispatch console</h1>
+      <div class="sub">Order validation · assignment · approvals · communications <span class="sim-chip" style="margin-left:6px">◈ SIMULATED DATA</span></div>
+    </div>
+    <div class="seg" style="max-width:640px;flex:1">
+      ${tabs.map(([k, l]) => `<button class="${S.dispatchTab === k ? "on" : ""}" onclick="S.dispatchTab='${k}';renderView()">${l}</button>`).join("")}
+    </div>
+  </div>
+  <div id="dispatch-body">${dispatchTab()}</div>`;
+}
+
+function dispatchTab() {
+  switch (S.dispatchTab) {
+    case "approvals": return dtApprovals();
+    case "notifs": return dtNotifs();
+    case "import": return dtImport();
+    default: return dtQueue();
+  }
+}
+
+/* ---------- Work queue ---------- */
+function dtQueue() {
+  const rows = S.orders.map(o => {
+    const d = o.driverId ? driver(o.driverId) : null;
+    const slaLeft = slaRemaining(o);
+    return `<tr class="rowbtn" onclick="showOrder('${o.id}')">
+      <td><b class="ref">${o.id}</b><div class="xs muted">${o.dwRef}</div></td>
+      <td>${esc(o.passenger.name)}<div class="xs muted">${AIRLINES[o.airline].name} · ${o.flight}</div></td>
+      <td>${esc(o.suburb)}<div class="xs muted">${o.bags.length} bag${o.bags.length > 1 ? "s" : ""}</div></td>
+      <td>${stateBadge(o.state)}</td>
+      <td>${slaLeft}</td>
+      <td>${d ? `<span class="small" style="font-weight:650">${d.name}</span>` : `<span class="muted small">—</span>`}</td>
+      <td onclick="event.stopPropagation()">${queueAction(o)}</td>
+    </tr>`;
+  }).join("");
+  return `<div class="card">
+    <div class="card-h"><h3>All orders</h3><span class="spacer"></span>
+      <span class="xs muted">Duplicate imports can never create duplicate deliveries (ORD-002)</span></div>
+    <div class="card-b flush" style="overflow-x:auto">
+      <table class="tbl"><thead><tr>
+        <th>Order</th><th>Passenger</th><th>Deliver to</th><th>State</th><th>SLA</th><th>Driver</th><th style="width:170px">Action</th>
+      </tr></thead><tbody>${rows}</tbody></table>
+    </div>
+  </div>`;
+}
+
+function slaRemaining(o) {
+  if (["delivered", "reconciled"].includes(o.state)) return `<span class="badge b-good">Met</span>`;
+  const due = new Date(o.bookedAt.getTime() + o.slaHrs * 3600000);
+  const mins = Math.round((due - S.now) / 60000);
+  if (mins < 0) return `<span class="badge b-crit">Breached ${Math.abs(mins)}m</span>`;
+  if (mins < 60) return `<span class="badge b-serious">${mins}m left</span>`;
+  return `<span class="badge b-neutral">${Math.floor(mins / 60)}h ${mins % 60}m left</span>`;
+}
+
+function queueAction(o) {
+  if (o.state === "validation") return `<button class="btn btn-soft btn-sm" onclick="fixValidation('${o.id}')">Resolve validation</button>`;
+  if (o.state === "unassigned") return `<button class="btn btn-primary btn-sm" onclick="openAssign('${o.id}')">Auto-assign</button>`;
+  if (o.state === "exception") return `<button class="btn btn-danger btn-sm" onclick="resolveException('${o.id}')">Resolve exception</button>`;
+  if (o.state === "partial") return `<span class="xs muted">Awaiting bag resolution</span>`;
+  return `<span class="xs muted">—</span>`;
+}
+
+/* ---------- Validation fix ---------- */
+function fixValidation(id) {
+  const o = order(id);
+  openModal("Resolve validation — " + id, `
+    <div class="card" style="background:var(--warn-bg);border-color:#f0dfae;padding:11px 13px;margin-bottom:14px">
+      <b class="small">⚠ ${esc(o.validationIssue)}</b>
+      <div class="xs dim" style="margin-top:3px">Orders with missing contact cannot be auto-assigned until resolved or an authorised exception is recorded (§9.2).</div>
+    </div>
+    <div class="field"><label>Passenger mobile (obtained from ground handler)</label>
+      <input id="fix-phone" placeholder="+61 4xx xxx xxx" value="+61 4xx 313 828"></div>
+    <div class="field"><label>Source of correction (required — auditable)</label>
+      <select id="fix-src"><option>Ground handler phone call</option><option>Airline service desk</option><option>Passenger called support</option></select></div>
+  `, `
+    <button class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+    <button class="btn btn-primary" onclick="applyValidationFix('${id}')">Validate order</button>
+  `);
+}
+function applyValidationFix(id) {
+  const o = order(id);
+  o.passenger.phone = $("#fix-phone").value || "+61 4xx 313 828";
+  o.state = "unassigned"; delete o.validationIssue;
+  const al = S.alerts.find(a => a.ref === id); if (al) al.ack = true;
+  audit("Dispatcher", `Resolved validation on ${id} — contact added (source: ${$("#fix-src").value})`, "ORD-005");
+  pushNotif(o.id, "sms", o.passenger.phone, "Instruction accepted",
+    `Courier Stream has received the delivery instruction for your bag from flight ${o.flight}. Track securely: cstr.au/t/${o.trackToken.slice(4)}`);
+  closeModal(); toast("✅ CS-1044 validated — passenger acknowledgement sent, order ready for assignment", "good");
+  renderView();
+}
+
+/* ---------- Assignment with explanation + override ---------- */
+function openAssign(id) {
+  const o = order(id);
+  const ranked = rankDrivers(o);
+  const top = ranked[0];
+  openModal("Automatic assignment — " + id, `
+    <div class="small muted" style="margin-bottom:12px">Recommendation explains its principal factors (ASG-004). Fairness never overrides SLA, capacity or suitability (BR-019).</div>
+    ${ranked.map((r, i) => `
+      <div class="card" style="padding:12px 14px;margin-bottom:9px;${i === 0 ? "border-color:var(--blue-500);box-shadow:0 0 0 3px var(--blue-100)" : ""}">
+        <div style="display:flex;align-items:center;gap:10px">
+          <div class="avatar" style="background:${r.d.color};width:32px;height:32px;font-size:12px">${r.d.initials}</div>
+          <div style="flex:1">
+            <b class="small">${r.d.name}</b> ${i === 0 ? `<span class="badge b-blue" style="margin-left:5px">Recommended</span>` : ""}
+            <div class="xs muted">${r.d.vehicle} · ${r.d.workload} active jobs</div>
+          </div>
+          <b class="mono" style="font-size:16px">${r.score}</b>
+        </div>
+        <div style="margin-top:8px">${r.reasons.map(x => `<span class="reason-tag">${x}</span>`).join("")}</div>
+        ${i > 0 ? `<div style="margin-top:8px;text-align:right"><button class="btn btn-ghost btn-sm" onclick="overrideAssign('${id}','${r.d.id}')">Assign instead (override)</button></div>` : ""}
+      </div>`).join("")}
+  `, `
+    <button class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+    <button class="btn btn-primary" onclick="acceptAssign('${id}','${top.d.id}', false)">Accept recommendation → ${top.d.name}</button>
+  `);
+}
+
+function rankDrivers(o) {
+  const cand = S.drivers.filter(d => ["available", "checked_in"].includes(d.status));
+  const out = cand.map(d => {
+    const dist = Math.round(Math.hypot(d.loc.x - GEO.airport.x, d.loc.y - GEO.airport.y) / 14);
+    let score = 100 - dist - d.workload * 8 + Math.min(20, d.lastOppMins / 12);
+    const reasons = [];
+    reasons.push(`📍 ${dist} km from collection`);
+    reasons.push(`🧮 ${d.workload} active jobs`);
+    reasons.push(`⏱ SLA fits: ${o.slaHrs}h window clear`);
+    reasons.push(`⚖️ ${Math.round(d.lastOppMins / 60 * 10) / 10}h since last opportunity`);
+    if (d.capability !== "Standard") reasons.push(`🎯 ${d.capability}`);
+    return { d, score: Math.round(score), reasons };
+  }).sort((a, b) => b.score - a.score);
+  return out;
+}
+
+function acceptAssign(orderId, driverId, wasOverride, reason) {
+  const o = order(orderId), d = driver(driverId);
+  o.driverId = driverId; o.state = "offered";
+  d.status = "assigned"; d.workload++; d.lastOppMins = 0;
+  audit(wasOverride ? "Vivek (Owner)" : "Dispatcher",
+    `${wasOverride ? "MANUAL OVERRIDE — assigned" : "Auto-assignment accepted —"} ${orderId} → ${d.name}${reason ? ` · reason: “${reason}”` : ""}`,
+    wasOverride ? "ASG-005/BR-018" : "ASG-001");
+  pushNotif(orderId, "push", d.name + " (driver app)", "New assignment",
+    `New delivery run: ${orderId} · ${o.bags.length} bags · collect MEL Airport Ground Services · SLA ${o.slaHrs}h. Tap to accept.`);
+  if (orderId === "CS-1045") { S.hero.stage = "assigned"; markGuide(3); }
+  closeModal();
+  toast(`📲 ${orderId} ${wasOverride ? "manually assigned (override recorded)" : "assigned"} to ${d.name} — driver notified in-app`, "good");
+  renderView();
+}
+
+function overrideAssign(orderId, driverId) {
+  const d = driver(driverId);
+  openModal("Manual override — reason required", `
+    <div class="small muted" style="margin-bottom:12px">Overrides are permitted, but must be attributable and audited (BR-018, OPS-005).</div>
+    <div class="field"><label>Assign to</label><input value="${d.name}" disabled></div>
+    <div class="field"><label>Override reason (required)</label>
+      <select id="ovr-reason">
+        <option>Driver knows the building / access</option>
+        <option>Balancing today's opportunities</option>
+        <option>Recommended driver about to end shift</option>
+        <option>Customer requested this driver</option>
+      </select></div>
+  `, `
+    <button class="btn btn-ghost" onclick="openAssign('${orderId}')">Back</button>
+    <button class="btn btn-dark" onclick="acceptAssign('${orderId}','${driverId}', true, document.getElementById('ovr-reason').value)">Record override & assign</button>
+  `);
+}
+
+/* ---------- Exception resolution ---------- */
+function resolveException(id) {
+  const o = order(id);
+  openModal("Resolve exception — " + id, `
+    <div class="card" style="background:var(--crit-bg);border-color:#f0c6c6;padding:11px 13px;margin-bottom:14px">
+      <b class="small">⛔ ${esc(o.exception.type)}</b>
+      <div class="small dim" style="margin-top:3px">${esc(o.exception.note)}</div>
+    </div>
+    <div class="field"><label>Resolution</label>
+      <select id="exc-res">
+        <option>Reattempt this afternoon (14:00–15:00)</option>
+        <option>Return to base — passenger to collect</option>
+        <option>Authorised alternate handover (building manager)</option>
+      </select></div>
+    <div class="field"><label>Owner</label>
+      <select id="exc-owner"><option>Dispatcher (me)</option><option>Vivek</option></select></div>
+  `, `
+    <button class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+    <button class="btn btn-primary" onclick="applyException('${id}')">Apply resolution</button>
+  `);
+}
+function applyException(id) {
+  const o = order(id);
+  const res = $("#exc-res").value;
+  o.exception.owner = $("#exc-owner").value;
+  o.exception.resolution = res;
+  o.state = "enroute"; o.window = "14:00 – 15:00"; o.commEta = "14:20";
+  const al = S.alerts.find(a => a.ref === id && !a.ack); if (al) al.ack = true;
+  audit("Dispatcher", `Exception on ${id} resolved: ${res} — original attempt preserved in history (EXC-006)`, "EXC-004");
+  pushNotif(o.id, "sms", o.passenger.phone, "Rescheduled",
+    `Your delivery has been rescheduled to 14:00–15:00 today. Your bags remain safely with your driver. Track: cstr.au/t/${o.trackToken.slice(4)}`);
+  closeModal(); toast("✅ Exception resolved — reattempt scheduled, passenger notified, history preserved", "good");
+  renderView();
+}
+
+/* ---------- Approvals ---------- */
+function dtApprovals() {
+  const rows = S.requests.map(r => {
+    const o = order(r.orderId);
+    return `<div class="card" style="margin-bottom:12px">
+      <div class="card-b">
+        <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap">
+          <div>
+            <b>${r.id} · ${r.orderId}</b> <span class="muted small">· ${esc(o.passenger.name)} · ${fmtT(r.at)}</span>
+            <div class="small" style="margin-top:6px"><span class="badge b-navy">${esc(r.type)}</span></div>
+          </div>
+          ${r.state === "pending" ? `<span class="badge b-warn">Pending review</span>`
+            : r.state === "approved" ? `<span class="badge b-good">Approved</span>` : `<span class="badge b-crit">Declined</span>`}
+        </div>
+        <div class="card" style="background:var(--card-2);padding:10px 13px;margin-top:10px">
+          <div class="small">“${esc(r.detail)}”</div>
+        </div>
+        <div class="xs muted" style="margin-top:7px">⚖️ ${esc(r.impact || "Requires operations review before the driver sees it (BR-016/17)")}</div>
+        ${r.decision ? `<div class="xs dim" style="margin-top:5px">Decision by ${esc(r.decision.by)} at ${fmtT(r.decision.at)} — “${esc(r.decision.reason)}”. Original instruction retained in history.</div>` : ""}
+        ${r.state === "pending" ? `<div style="display:flex;gap:8px;margin-top:12px;justify-content:flex-end">
+          <button class="btn btn-ghost btn-sm" onclick="decideRequest('${r.id}', false)">Decline</button>
+          <button class="btn btn-good btn-sm" onclick="decideRequest('${r.id}', true)">Approve — driver will see it</button>
+        </div>` : ""}
+      </div>
+    </div>`;
+  }).join("");
+  return rows || `<div class="card"><div class="empty">No passenger requests. Submit one from the Passenger view to see the approval flow.</div></div>`;
+}
+
+function decideRequest(id, approve) {
+  const r = S.requests.find(x => x.id === id); if (!r) return;
+  const o = order(r.orderId);
+  r.state = approve ? "approved" : "declined";
+  r.decision = { by: "Dispatcher", at: new Date(S.now), reason: approve ? "No route, SLA or identity impact" : "Cannot verify recipient identity for this change" };
+  if (approve) {
+    o.approvedInstructions = o.approvedInstructions || [];
+    o.approvedInstructions.push(r.detail);
+    pushNotif(o.id, "push", (o.driverId ? driver(o.driverId).name : "driver") + " (driver app)", "Instruction updated", "Approved instruction: " + r.detail);
+  }
+  pushNotif(o.id, "sms", o.passenger.phone, approve ? "Request approved" : "Request declined",
+    approve ? `Your request has been approved: “${r.detail}” Your driver has been updated.`
+            : `We couldn't approve your request. The original delivery instruction remains in effect. Reply via your tracking link for help.`);
+  audit("Dispatcher", `${approve ? "Approved" : "Declined"} passenger request ${id} on ${r.orderId} — original preserved (§9.9)`, "PAS-008");
+  if (r.orderId === "CS-1045") markGuide(7);
+  toast(approve ? "✅ Approved — driver now sees the new instruction; passenger notified" : "Request declined — original instruction stands", approve ? "good" : "warn");
+  renderView();
+}
+
+/* ---------- Notifications ---------- */
+function dtNotifs() {
+  const chanIc = { sms: "💬", email: "✉️", push: "🔔" };
+  return `<div class="grid cols-3">
+    <div class="card span-2">
+      <div class="card-h"><h3>Message log — content, recipient, result, retries (NOT-004)</h3></div>
+      <div class="card-b flush" style="max-height:560px;overflow-y:auto">
+        ${S.notifs.map(n => `<div class="notif-row">
+          <div class="chan">${chanIc[n.channel] || "•"}</div>
+          <div style="flex:1;min-width:0">
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+              <b>${esc(n.event)}</b><span class="muted xs">${n.orderId} · ${esc(n.to)} · ${fmtT(n.at)}</span>
+            </div>
+            <div class="dim xs" style="margin-top:2px">${esc(n.body)}</div>
+          </div>
+          ${n.status === "failed"
+            ? `<span class="badge b-crit">Failed</span><button class="btn btn-soft btn-sm" onclick="retryNotif('${n.id}')">Retry safely</button>`
+            : n.status === "preview" ? `<span class="badge b-warn">Preview</span>` : `<span class="badge b-good">Delivered</span>`}
+        </div>`).join("")}
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-h"><h3>Live previews</h3><span class="spacer"></span><span class="sim-chip">◈ NOTHING IS SENT</span></div>
+      <div class="card-b">
+        <div class="xs muted" style="margin-bottom:8px">SMS</div>
+        <div class="msg-sms">${esc((S.notifs.find(n => n.channel === "sms") || {}).body || "")}</div>
+        <div class="xs muted" style="margin:14px 0 8px">Push (driver app)</div>
+        <div class="msg-push"><div class="ph">🔔 COURIER STREAM · now</div>
+          <div class="pt">${esc((S.notifs.find(n => n.channel === "push") || { event: "New assignment" }).event)}</div>
+          <div class="pb">${esc((S.notifs.find(n => n.channel === "push") || { body: "—" }).body)}</div></div>
+        <div class="xs muted" style="margin:14px 0 8px">Email</div>
+        <div class="msg-email">
+          <div class="eh"><b>From:</b> Courier Stream &lt;updates@courierstream.example&gt;<br><b>Subj:</b> Your delivery update</div>
+          <div class="eb">${esc((S.notifs.find(n => n.channel === "email") || { body: "—" }).body)}</div>
+        </div>
+        <div class="divider"></div>
+        <div class="xs muted">Duplicate events can never send duplicate messages — every send is idempotency-keyed to its business event (NOT-003, BR-010). If a channel fails, the tracking page still shows the truth (NOT-008).</div>
+      </div>
+    </div>
+  </div>`;
+}
+
+function retryNotif(id) {
+  const n = S.notifs.find(x => x.id === id); if (!n) return;
+  n.status = "delivered"; n.retries = (n.retries || 0) + 1;
+  const al = S.alerts.find(a => a.id === "AL-3"); if (al) al.ack = true;
+  audit("Dispatcher", `Retried failed ${n.channel.toUpperCase()} ${n.id} for ${n.orderId} — delivered on retry ${n.retries} (no duplicate created)`, "NOT-009");
+  toast("✅ Message re-sent safely — delivered. Retry history recorded.", "good");
+  renderView();
+}
+
+/* ---------- DW import ---------- */
+function dtImport() {
+  return `<div class="grid cols-3">
+    <div class="card span-2">
+      <div class="card-h"><h3>Digital Waybill — polling importer (simulated)</h3>
+        <span class="spacer"></span>
+        <button class="btn btn-primary btn-sm" onclick="pollDW()">⟳ Poll now</button></div>
+      <div class="card-b">
+        <div class="kv"><span class="k">Mode</span><span class="v">GET /{CID}/orders.json · every 2 min (webhooks not offered by DW API)</span></div>
+        <div class="kv"><span class="k">Last poll</span><span class="v mono">${fmtT(S.now)} · ${S.orders.length} orders in sync</span></div>
+        <div class="kv"><span class="k">Duplicate protection</span><span class="v">Keyed on DW order number — re-imports upsert, never duplicate (ORD-002)</span></div>
+        <div class="kv"><span class="k">Write-back</span><span class="v">Not available in DW API — reconciliation & controlled double-entry active (BR-029)</span></div>
+        <div class="divider"></div>
+        <h4 class="small" style="margin-bottom:8px">Imported orders</h4>
+        <table class="tbl"><thead><tr><th>DW ref</th><th>CS order</th><th>Imported</th><th>Source state</th><th>Recon</th></tr></thead><tbody>
+          ${S.orders.map(o => {
+            const r = S.recon.find(x => x.orderId === o.id);
+            return `<tr><td class="ref">${o.dwRef}</td><td class="ref">${o.id}</td>
+              <td class="mono">${fmtT(o.bookedAt)}</td><td>${stateBadge(o.state)}</td>
+              <td>${r && r.state === "mismatch" ? `<span class="badge b-serious">Differs</span>` : `<span class="badge b-good">OK</span>`}</td></tr>`;
+          }).join("")}
+        </tbody></table>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-h"><h3>Aviation journey evidence</h3><span class="sim-chip">◈ SIMULATED</span></div>
+      <div class="card-b">
+        <div class="small dim" style="margin-bottom:10px">SITA/WorldTracer events for <b>CS-1045</b> (AP412). Evidence only — never treated as courier custody (BR-003).</div>
+        ${SITA_EVENTS.map(s => `<div class="audit-line"><time>${s.t}</time><span><b>${esc(s.ev)}</b><br><span class="muted">${esc(s.at)}</span></span></div>`).join("")}
+        <div class="divider"></div>
+        <div class="xs muted">Production access requires airline sponsorship & SITA agreement — displayed as simulated until confirmed (PRD rule 5).</div>
+      </div>
+    </div>
+  </div>`;
+}
+
+function pollDW() {
+  if (!S.polledExtra) {
+    S.polledExtra = true;
+    const o = JSON.parse(JSON.stringify(POLLABLE_ORDER));
+    o.bookedAt = new Date(S.now); o.geo = { ...GEO.suburbs["Fitzroy"] };
+    S.orders.push(o);
+    audit("System", "Imported DW-88024 → created CS-1046 (single delivery, duplicate-safe)", "ORD-001");
+    pushNotif(o.id, "sms", o.passenger.phone, "Instruction accepted",
+      `Courier Stream has received the delivery instruction for your 2 bags from flight ${o.flight}. Track securely: cstr.au/t/${o.trackToken.slice(4)}`);
+    toast("📥 New order DW-88024 imported → CS-1046 created · passenger acknowledged", "good");
+  } else {
+    S.duplicatePollCount++;
+    audit("System", `Re-poll returned DW-88024 again — matched existing CS-1046, no duplicate created (attempt ${S.duplicatePollCount})`, "ORD-002");
+    toast("🛡️ Same DW order retrieved again — <b>no duplicate created</b> (ORD-002 idempotent import)", "warn");
+  }
+  renderView();
+}
+
+
+/* ============================================================
+   DRIVER VIEW — Alex Doyle's phone
+   ============================================================ */
+"use strict";
+
+function renderDriver() {
+  const el = $("#view-driver");
+  const h = S.hero, me = alexD(), o = heroOrder();
+  el.innerHTML = `
+  <div class="view-head">
+    <div><h1>Driver app — Alex Doyle</h1>
+      <div class="sub">You are playing the demo driver. Complete the run: check in → collect & scan → deliver with proof. <span class="sim-chip" style="margin-left:6px">◈ SIMULATED DATA</span></div>
+    </div>
+  </div>
+  <div class="stage">
+    <div class="phone"><div class="screen">
+      <div class="notch"></div>
+      <div class="p-head">
+        <div style="display:flex;align-items:center;gap:10px">
+          <div class="avatar" style="background:${me.color};width:34px;height:34px;font-size:12px">${me.initials}</div>
+          <div style="flex:1">
+            <div class="p-title">G'day, Alex</div>
+            <div class="p-sub">${DRIVER_STATUS[me.status][0]} · ${me.vehicle}</div>
+          </div>
+          ${me.status !== "off_shift" ? `<span class="loc-fresh" style="color:#7ee08a">● sharing location</span>` : `<span class="loc-fresh" style="color:#9db4ca">location off</span>`}
+        </div>
+      </div>
+      <div class="p-body" id="drv-body">${driverBody()}</div>
+      <div class="p-tabs">
+        ${[["route", "🗺️", "My day"], ["job", "🧳", "Current job"], ["msgs", "🔔", "Alerts"]].map(([k, ic, l]) =>
+          `<button class="p-tab ${S.driverTab === k ? "active" : ""}" onclick="S.driverTab='${k}';renderView()"><span class="ic">${ic}</span>${l}</button>`).join("")}
+      </div>
+    </div></div>
+    <div class="side-note">
+      <div class="card">
+        <div class="card-h"><h3>What this proves</h3></div>
+        <div class="card-b small dim" style="line-height:1.6">${driverSideNote()}</div>
+      </div>
+    </div>
+  </div>`;
+}
+
+function driverSideNote() {
+  const st = S.hero.stage;
+  const notes = {
+    start: "Drivers check in to start a shift. Location is collected <b>only during active work</b>, with clear disclosure (DRV-003/004, BR-011).",
+    checkedin: "Alex is now in the fair-assignment pool. Switch to <b>Dispatcher</b> and auto-assign order CS-1045 — the recommendation will explain <i>why</i> it picks Alex.",
+    assigned: "Assignment arrives as an in-app offer. The driver accepts per company policy (§9.4.8).",
+    accepted: "The day view shows <b>every</b> delivery with state, windows and locked stops (RTE-001/002). Try moving the locked stop — it will refuse. Then start collection.",
+    collecting: "Every bag must be identified at collection. Try the <b>wrong bag</b> — it's blocked (BAG-003). Try scanning the same bag twice — no duplicate is created (§14). Use the fallback for the unreadable tag (BAG-005/006).",
+    custody: "Custody acquired — every scan recorded with actor, time and method. Passenger has been told bags are <b>with the local courier</b> (precise language, §13).",
+    loaded: "Loaded counts are compared to assigned counts before departure (§9.6). Departing starts live tracking and the confirmed one-hour window.",
+    enroute: "Watch the map on the Owner view — Alex is moving. At ~35% a simulated traffic event moves ETA by +22 min → the passenger is renotified because it exceeds the 15-minute rule (BR-023).",
+    approaching: "The passenger now sees an <b>approximate</b> approaching view — never the exact location (BR-013, PAS-005/006).",
+    arrived: "Handover: re-identify every bag, then verify with the passenger's one-time code (get it from the Passenger view) or capture a signature (POD-003).",
+    delivered: "Done — proof is immutable, the owner dashboard updated, the passenger confirmed, and the DW reconciliation panel now shows the pending double-entry (BR-029)."
+  };
+  return notes[st] || notes.start;
+}
+
+function driverBody() {
+  if (S.driverTab === "msgs") return driverMsgs();
+  const h = S.hero, me = alexD();
+  if (me.status === "off_shift" && h.stage === "start") return drvCheckin();
+  if (S.driverTab === "job") return drvJob();
+  return drvDay();
+}
+
+function drvCheckin() {
+  return `
+  <div class="pcard" style="text-align:center;padding:26px 16px">
+    <div style="font-size:40px">🌅</div>
+    <h4 style="margin-top:10px;font-size:16px">Start your shift</h4>
+    <p class="small dim" style="margin:8px 0 4px">Checking in makes you available for fair assignment and starts active-shift location sharing.</p>
+    <div class="card" style="background:var(--blue-50);border-color:var(--blue-100);padding:10px 12px;margin:12px 0;text-align:left">
+      <div class="xs" style="color:var(--blue-600);font-weight:650">📍 Location notice</div>
+      <div class="xs dim" style="margin-top:3px">Your location is shared with Courier Stream operations <b>only while on shift</b> and never with passengers. It stops when you check out. (DRV-003/004)</div>
+    </div>
+    <button class="btn btn-primary btn-lg btn-block" onclick="drvCheckinGo()">Check in · start shift</button>
+  </div>
+  <div class="pcard">
+    <div class="pc-h"><h4>Vehicle check</h4><span class="badge b-good">Passed</span></div>
+    <div class="kv"><span class="k">Vehicle</span><span class="v">Van · ABC-123</span></div>
+    <div class="kv"><span class="k">Capacity</span><span class="v">12 bags</span></div>
+  </div>`;
+}
+function drvCheckinGo() {
+  const me = alexD();
+  me.status = "available"; me.locState = "live"; me.loc = { ...GEO.depot };
+  S.hero.stage = "checkedin";
+  audit("Alex Doyle", "Checked in — available for assignment, active-shift location on", "DRV-002");
+  markGuide(2);
+  toast("✅ Checked in. Now switch to Dispatcher and assign CS-1045 — watch who it recommends.", "good");
+  renderView();
+}
+
+/* ---- Day view: route list with reorder + locked stop ---- */
+function drvDay() {
+  const h = S.hero, o = heroOrder();
+  if (h.stage === "checkedin") {
+    return `<div class="pcard" style="text-align:center;padding:24px 14px">
+      <div style="font-size:34px">📭</div>
+      <h4 style="margin-top:8px">No work assigned yet</h4>
+      <p class="small dim" style="margin-top:6px">You're in the assignment pool. Offers appear here.</p>
+      <div class="xs muted" style="margin-top:10px">👉 Demo: open <b>Dispatcher → Work queue</b> and auto-assign CS-1045.</div>
+    </div>`;
+  }
+  if (h.stage === "assigned") {
+    return `<div class="pcard" style="border-color:var(--blue-500);box-shadow:0 0 0 3px var(--blue-100)">
+      <div class="pc-h"><h4>📲 New run offered</h4><span class="badge b-blue">Action needed</span></div>
+      <div class="kv"><span class="k">Order</span><span class="v">CS-1045 · Aurora Pacific AP412</span></div>
+      <div class="kv"><span class="k">Collect</span><span class="v">MEL Airport Ground Services</span></div>
+      <div class="kv"><span class="k">Bags</span><span class="v">3 (tags provided)</span></div>
+      <div class="kv"><span class="k">Deliver</span><span class="v">South Yarra · SLA 4h</span></div>
+      <button class="btn btn-primary btn-block" style="margin-top:10px" onclick="drvAccept()">Accept run</button>
+    </div>`;
+  }
+
+  const stops = routeStops();
+  const canReorder = ["accepted"].includes(h.stage);
+  return `
+  <div class="pcard">
+    <div class="pc-h"><h4>Today's route</h4><span class="badge b-navy">${stops.length} stops</span></div>
+    <div class="field" style="margin-bottom:8px">
+      <label>Start point (your choice — RTE-003)</label>
+      <select onchange="S.hero.startPoint=this.value;toastRoute()" ${canReorder ? "" : "disabled"}>
+        <option ${S.hero.startPoint.includes("Depot") ? "selected" : ""}>Courier Stream Depot, Tullamarine</option>
+        <option ${S.hero.startPoint.includes("Home") ? "selected" : ""}>Home — Essendon</option>
+        <option ${S.hero.startPoint.includes("Airport") ? "selected" : ""}>Direct to MEL Airport</option>
+      </select>
+    </div>
+    ${stops.map((s, i) => drvStop(s, i, stops.length, canReorder)).join("")}
+    <div class="xs muted" style="margin-top:4px">🔒 Locked stops need operations approval to move (RTE-005, BR-021). Route changes recalc ETAs & create a revision (RTE-006/007).</div>
+  </div>
+  ${nextActionCard()}`;
+}
+
+function routeStops() {
+  const h = S.hero, o = heroOrder();
+  const base = [
+    { id: "collect", label: "Collect — MEL Airport Ground Services", sub: "3 bags · CS-1045 · scan required", locked: false, kind: "collect" },
+    { id: "cs1045", label: "12 Acacia Grove, South Yarra", sub: "Sarah Mitchell · 3 bags · SLA 4h", locked: false, kind: "drop" },
+    { id: "locked1", label: "290 Lygon St, Carlton (assist)", sub: "Committed window 10:00–11:00", locked: true, kind: "drop" },
+    { id: "flex1", label: "31 Gallery Lane, Fitzroy", sub: "Flexible stop", locked: false, kind: "drop" }
+  ];
+  if (!h.routeOrder) h.routeOrder = base.map(b => b.id);
+  return h.routeOrder.map(id => base.find(b => b.id === id));
+}
+
+function drvStop(s, i, n, canReorder) {
+  const h = S.hero;
+  const isDone = (s.id === "collect" && ["custody","loaded","enroute","approaching","arrived","delivered"].includes(h.stage)) ||
+                 (s.id === "cs1045" && h.stage === "delivered");
+  const isCurrent = (s.id === "collect" && ["accepted","collecting"].includes(h.stage)) ||
+                    (s.id === "cs1045" && ["custody","loaded","enroute","approaching","arrived"].includes(h.stage));
+  return `<div class="stop ${isCurrent ? "current" : ""} ${isDone ? "done" : ""} ${s.locked ? "lockedstop" : ""}">
+    <div class="stop-n">${isDone ? "✓" : i + 1}</div>
+    <div class="stop-info">
+      <div class="a">${s.locked ? "🔒 " : ""}${esc(s.label)}</div>
+      <div class="b">${esc(s.sub)}</div>
+      <div class="stop-meta">
+        ${s.locked ? `<span class="badge b-warn">Locked · window</span>` : s.kind === "collect" ? `<span class="badge b-blue">Collection</span>` : `<span class="badge b-neutral">Flexible</span>`}
+        ${isCurrent ? `<span class="badge b-blue">Current</span>` : ""}
+      </div>
+    </div>
+    ${canReorder ? `<div class="stop-arrows">
+      <button onclick="moveStop(${i},-1)" ${i === 0 ? "disabled" : ""}>▲</button>
+      <button onclick="moveStop(${i},1)" ${i === n - 1 ? "disabled" : ""}>▼</button>
+    </div>` : ""}
+  </div>`;
+}
+
+function moveStop(i, dir) {
+  const h = S.hero;
+  const stops = routeStops();
+  const j = i + dir;
+  if (j < 0 || j >= stops.length) return;
+  const moving = stops[i], target = stops[j];
+  if (moving.locked || target.locked) {
+    toast("🔒 <b>Blocked:</b> that move affects a locked, window-committed stop. Request operations approval to change it (RTE-005).", "bad");
+    audit("Alex Doyle", "Attempted to move locked stop — blocked, approval required (BR-021)", "RTE-005");
+    markGuide(4);
+    renderView(); return;
+  }
+  const ord = h.routeOrder;
+  [ord[i], ord[j]] = [ord[j], ord[i]];
+  audit("Alex Doyle", `Route revision: moved “${moving.label}” ${dir < 0 ? "up" : "down"} — ETAs recalculated, revision visible to ops (RTE-006/007)`, "RTE-004");
+  markGuide(4);
+  toast("↕️ Flexible stop reordered — route revision saved, ETAs recalculated", "good");
+  renderView();
+}
+function toastRoute() {
+  audit("Alex Doyle", "Changed shift start point to: " + S.hero.startPoint, "RTE-003");
+  toast("🚩 Start point updated — route replanned from " + S.hero.startPoint);
+}
+
+function drvAccept() {
+  S.hero.stage = "accepted";
+  heroOrder().state = "accepted";
+  alexD().status = "on_route";
+  audit("Alex Doyle", "Accepted run CS-1045", "§9.4.8");
+  toast("✅ Run accepted. Review your route — try reordering stops, then head to collection.", "good");
+  renderView();
+}
+
+function nextActionCard() {
+  const h = S.hero;
+  const map = {
+    accepted: `<button class="btn btn-primary btn-block btn-lg" onclick="S.hero.stage='collecting';heroOrder().state='collection';S.driverTab='job';audit('Alex Doyle','Arrived at collection — starting bag identification','§9.5');renderView()">📍 Arrive at collection → scan bags</button>`,
+    collecting: `<button class="btn btn-soft btn-block" onclick="S.driverTab='job';renderView()">Continue scanning →</button>`,
+    custody: `<button class="btn btn-soft btn-block" onclick="S.driverTab='job';renderView()">Continue to loading →</button>`,
+    loaded: `<button class="btn btn-soft btn-block" onclick="S.driverTab='job';renderView()">Depart →</button>`,
+    enroute: `<div class="pcard" style="background:var(--blue-50);border-color:var(--blue-100)"><b class="small">🚐 En route to South Yarra</b><div class="xs dim" style="margin-top:3px">Watch the Owner map. A traffic event will trigger the 15-minute ETA rule.</div></div>`,
+    approaching: `<div class="pcard" style="background:var(--blue-50);border-color:var(--blue-100)"><b class="small">📍 Approaching — passenger notified</b></div>`,
+    arrived: `<button class="btn btn-primary btn-block btn-lg" onclick="S.driverTab='job';renderView()">🏠 Arrived → start handover</button>`,
+    delivered: `<div class="pcard" style="background:var(--good-bg);border-color:#bfe3bf;text-align:center"><b>🎉 Run complete</b><div class="xs dim" style="margin-top:3px">All bags delivered with verified proof.</div></div>`
+  };
+  return map[h.stage] || "";
+}
+
+/* ---- Current job: scanning, loading, handover ---- */
+function drvJob() {
+  const h = S.hero, o = heroOrder();
+  if (["start","checkedin","assigned"].includes(h.stage))
+    return `<div class="pcard"><div class="empty">No active job yet.</div></div>`;
+  if (h.stage === "accepted")
+    return `<div class="pcard"><div class="pc-h"><h4>Next: collection</h4></div>
+      <div class="kv"><span class="k">Where</span><span class="v">MEL Airport Ground Services</span></div>
+      <div class="kv"><span class="k">Expect</span><span class="v">1 order · 3 bags</span></div>
+      ${nextActionCard()}</div>`;
+  if (h.stage === "collecting") return drvScanning();
+  if (h.stage === "custody") return drvLoading();
+  if (h.stage === "loaded") return drvDepart();
+  if (["enroute","approaching"].includes(h.stage)) return drvEnroute();
+  if (h.stage === "arrived") return drvHandover();
+  if (h.stage === "delivered") return drvDone();
+  return "";
+}
+
+function drvScanning() {
+  const h = S.hero, o = heroOrder();
+  const resolved = o.bags.filter(b => h.scans[b.tag]).length;
+  return `
+  <div class="pcard">
+    <div class="pc-h"><h4>Collection — identify every bag</h4><span class="badge ${resolved === 3 ? "b-good" : "b-blue"}">${resolved}/3 resolved</span></div>
+    <div class="xs muted" style="margin-bottom:9px">Custody is not acquired until all expected bags are resolved (§9.5.5).</div>
+    ${o.bags.map(b => {
+      const sc = h.scans[b.tag];
+      return `<div class="bagrow ${sc ? "scanned" : ""}">
+        <div class="bag-ic">${sc ? "✅" : "🧳"}</div>
+        <div style="flex:1"><div class="tag">${b.tag}</div><div class="d">${esc(b.desc)}${sc === "fallback" ? ` · <b style="color:var(--warn-text)">manual fallback recorded</b>` : ""}</div></div>
+        ${sc ? `<span class="badge b-good">${sc === "fallback" ? "Fallback" : "Scanned"}</span>`
+          : b.tag === "AP123458"
+            ? `<button class="btn btn-ghost btn-sm" onclick="scanFallback('${b.tag}')">Tag unreadable…</button>`
+            : `<button class="btn btn-soft btn-sm" onclick="scanBag('${b.tag}')">📷 Scan</button>`}
+      </div>`;
+    }).join("")}
+    <div class="divider"></div>
+    <div class="xs muted" style="margin-bottom:8px">Demo the safeguards:</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn btn-ghost btn-sm" onclick="scanWrong()">📷 Scan a wrong bag (SX-tag)</button>
+      <button class="btn btn-ghost btn-sm" onclick="scanDup()">📷 Re-scan AP123456</button>
+    </div>
+    ${resolved === 3 ? `<button class="btn btn-primary btn-block btn-lg" style="margin-top:12px" onclick="confirmCustody()">Confirm custody of 3 bags</button>` : ""}
+  </div>`;
+}
+
+function scanBag(tag) {
+  S.hero.scans[tag] = "scanned";
+  const b = heroOrder().bags.find(x => x.tag === tag); b.state = "scanned";
+  audit("Alex Doyle", `Scanned bag ${tag} at collection — matched CS-1045 (BAG-002)`, "custody");
+  toast(`✅ ${tag} matched to CS-1045`, "good");
+  renderView();
+}
+function scanWrong() {
+  S.hero.wrongScanTried = true;
+  audit("Alex Doyle", "Scanned SX-990188 — NOT on this assignment. Custody blocked, exception offered (BAG-003)", "EXC wrong bag");
+  toast("⛔ <b>SX-990188 is not on your assignment.</b> Custody blocked — return it to the ground handler or raise an exception. (BAG-003)", "bad");
+  markGuide(5);
+  renderView();
+}
+function scanDup() {
+  if (!S.hero.scans["AP123456"]) { toast("Scan AP123456 normally first, then re-scan to see duplicate protection."); return; }
+  S.hero.dupScanTried = true;
+  audit("Alex Doyle", "Duplicate scan of AP123456 — prior scan shown, no new custody event created (§14)", "dup scan");
+  toast("🛡️ Already scanned at " + fmtT(S.now) + " — <b>no duplicate event created</b>. Prior scan shown for confirmation.", "warn");
+  renderView();
+}
+function scanFallback(tag) {
+  openModal("Unreadable tag — authorised fallback (BAG-005/006)", `
+    <div class="small muted" style="margin-bottom:12px">A missing or unreadable identifier never silently passes. The fallback records reason, description, actor and time, and goes to supervisor review.</div>
+    <div class="field"><label>Reason</label><select id="fb-reason"><option>Barcode damaged / unreadable</option><option>Tag missing</option></select></div>
+    <div class="field"><label>Bag description (verify against manifest)</label><input value="Black cabin case, AP paper tag remnant" id="fb-desc"></div>
+    <div class="field"><label>Supervisor review</label><input value="Queued → Dispatcher" disabled></div>
+  `, `
+    <button class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+    <button class="btn btn-dark" onclick="applyFallback('${tag}')">Record fallback identification</button>
+  `);
+}
+function applyFallback(tag) {
+  S.hero.scans[tag] = "fallback";
+  const b = heroOrder().bags.find(x => x.tag === tag); b.state = "scanned";
+  audit("Alex Doyle", `Fallback identification for ${tag}: “${$("#fb-desc").value}” — reason: ${$("#fb-reason").value}. Supervisor review queued (BAG-006)`, "fallback");
+  closeModal(); toast("📝 Fallback recorded — supervisor review queued", "warn");
+  renderView();
+}
+
+function confirmCustody() {
+  const h = S.hero, o = heroOrder();
+  h.stage = "custody"; o.state = "custody";
+  audit("Alex Doyle", "Custody acquired — CS-1045, 3/3 bags resolved (2 scans, 1 authorised fallback)", "§9.5");
+  pushNotif(o.id, "sms", o.passenger.phone, "Custody acquired",
+    "Good news — your 3 bags have been received by the local courier and are being prepared for delivery.");
+  markGuide(5);
+  toast("🤝 Custody acquired — passenger notified: “received by the local courier” (precise language, §13)", "good");
+  renderView();
+}
+
+function drvLoading() {
+  const o = heroOrder();
+  return `<div class="pcard">
+    <div class="pc-h"><h4>Load vehicle</h4><span class="badge b-blue">3 assigned</span></div>
+    <div class="xs muted" style="margin-bottom:10px">Loaded count is compared with assigned count — a delivery can't proceed with an unresolved bag (§9.6).</div>
+    ${o.bags.map(b => `<div class="bagrow scanned"><div class="bag-ic">🧳</div>
+      <div style="flex:1"><div class="tag">${b.tag}</div><div class="d">${esc(b.desc)}</div></div>
+      <span class="badge b-good">In custody</span></div>`).join("")}
+    <button class="btn btn-primary btn-block btn-lg" style="margin-top:10px" onclick="confirmLoaded()">Confirm 3 bags loaded</button>
+  </div>`;
+}
+function confirmLoaded() {
+  const h = S.hero, o = heroOrder();
+  h.stage = "loaded"; o.state = "loaded";
+  o.bags.forEach(b => b.state = "loaded");
+  const wStart = new Date(S.now.getTime() + 40 * 60000), wEnd = new Date(S.now.getTime() + 100 * 60000);
+  o.window = fmtT(wStart) + " – " + fmtT(wEnd);
+  o.eta = fmtT(new Date(S.now.getTime() + 55 * 60000)); o.commEta = o.eta;
+  audit("Alex Doyle", "Confirmed 3/3 bags loaded — counts match (§9.6)", "loaded");
+  pushNotif(o.id, "sms", o.passenger.phone, "Loaded for delivery",
+    `Your 3 bags are loaded for delivery. Confirmed window: ${o.window} today. Track: cstr.au/t/9f27c1e8`);
+  pushNotif(o.id, "email", o.passenger.email, "Window confirmed",
+    `Hi Sarah — your 3 bags from AP412 are on their way. Delivery window ${o.window}. Your driver will follow your approved instructions.`);
+  toast("🚐 Loaded ✓ One-hour window " + o.window + " confirmed to passenger", "good");
+  renderView();
+}
+
+function drvDepart() {
+  const o = heroOrder();
+  return `<div class="pcard">
+    <div class="pc-h"><h4>Ready to depart</h4><span class="badge b-good">3/3 loaded</span></div>
+    <div class="kv"><span class="k">Next stop</span><span class="v">12 Acacia Grove, South Yarra</span></div>
+    <div class="kv"><span class="k">Window</span><span class="v">${o.window}</span></div>
+    <div class="kv"><span class="k">Instructions</span><span class="v">${esc(o.approvedInstructions.slice(-1)[0] || "—")}</span></div>
+    <button class="btn btn-primary btn-block btn-lg" style="margin-top:10px" onclick="departNow()">Depart — start live tracking</button>
+  </div>`;
+}
+function departNow() {
+  const h = S.hero, o = heroOrder();
+  h.stage = "enroute"; o.state = "enroute"; h.progress = 0.02;
+  audit("Alex Doyle", "Departed collection — en route CS-1045 (live tracking active)", "§9.8");
+  markGuide(6);
+  toast("🛰️ En route — open the Owner view to watch the map, or fast-forward the clock (⏩)", "good");
+  renderView();
+}
+
+function drvEnroute() {
+  const h = S.hero, o = heroOrder();
+  return `<div class="pcard">
+    <div class="pc-h"><h4>${h.stage === "approaching" ? "📍 Approaching" : "🚐 En route"} — South Yarra</h4>
+      <span class="badge b-blue">${Math.round(h.progress * 100)}%</span></div>
+    <div class="bar" style="margin:8px 0"><i style="width:${h.progress * 100}%;background:var(--blue-500)"></i></div>
+    <div class="kv"><span class="k">ETA</span><span class="v">${o.eta || "—"}</span></div>
+    <div class="kv"><span class="k">Window</span><span class="v">${o.window}</span></div>
+    <div class="kv"><span class="k">Passenger instruction</span><span class="v">${esc(o.approvedInstructions.slice(-1)[0] || "—")}</span></div>
+    <div class="xs muted" style="margin-top:8px">Tip: use ⏩ in the top bar to speed up the simulation.</div>
+  </div>`;
+}
+
+function drvHandover() {
+  const h = S.hero, o = heroOrder();
+  const rescanned = o.bags.filter(b => b.state === "rescanned").length;
+  return `
+  <div class="pcard">
+    <div class="pc-h"><h4>Handover — re-identify every bag</h4><span class="badge ${rescanned === 3 ? "b-good" : "b-blue"}">${rescanned}/3</span></div>
+    ${o.bags.map(b => `<div class="bagrow ${b.state === "rescanned" ? "scanned" : ""}">
+      <div class="bag-ic">${b.state === "rescanned" ? "✅" : "🧳"}</div>
+      <div style="flex:1"><div class="tag">${b.tag}</div><div class="d">${esc(b.desc)}</div></div>
+      ${b.state === "rescanned" ? `<span class="badge b-good">Verified</span>` : `<button class="btn btn-soft btn-sm" onclick="rescan('${b.tag}')">📷 Scan</button>`}
+    </div>`).join("")}
+  </div>
+  ${rescanned === 3 ? `
+  <div class="pcard">
+    <div class="pc-h"><h4>Proof of delivery</h4></div>
+    <div class="field"><label>Recipient name</label><input id="pod-name" value="Sarah Mitchell"></div>
+    <div class="seg" style="margin-bottom:12px">
+      <button class="${h.proofMethod !== "sig" ? "on" : ""}" onclick="S.hero.proofMethod='otp';renderView()">One-time code</button>
+      <button class="${h.proofMethod === "sig" ? "on" : ""}" onclick="S.hero.proofMethod='sig';renderView()">Signature</button>
+    </div>
+    ${h.proofMethod === "sig" ? `
+      <div class="xs muted" style="margin-bottom:6px">Ask the recipient to sign:</div>
+      <canvas class="sigpad" id="sigpad" width="330" height="140"></canvas>
+      <div style="display:flex;gap:8px;margin-top:8px">
+        <button class="btn btn-ghost btn-sm" onclick="clearSig()">Clear</button>
+        <button class="btn btn-primary btn-block" onclick="completeSig()">Complete delivery — signature proof</button>
+      </div>` : `
+      <div class="xs muted" style="text-align:center">Enter the 4-digit code from the passenger's tracking page<br>(open the Passenger view to read it out)</div>
+      <div class="otp-in">
+        ${[0,1,2,3].map(i => `<input maxlength="1" inputmode="numeric" id="otp-${i}" oninput="otpNext(${i}, this)">`).join("")}
+      </div>
+      <button class="btn btn-primary btn-block" onclick="checkOtp()">Verify code & complete delivery</button>`}
+    <div class="xs muted" style="margin-top:9px">📷 A photo may be added as supplementary evidence where authorised — it is never sufficient identity proof on its own (BR-025).</div>
+  </div>` : ""}`;
+}
+function rescan(tag) {
+  const b = heroOrder().bags.find(x => x.tag === tag);
+  b.state = "rescanned";
+  audit("Alex Doyle", `Re-identified ${tag} at delivery — matches CS-1045 (§9.10.1)`, "handover");
+  renderView();
+}
+function otpNext(i, el) {
+  el.value = el.value.replace(/\D/g, "");
+  if (el.value && i < 3) $("#otp-" + (i + 1)).focus();
+}
+function checkOtp() {
+  const code = [0,1,2,3].map(i => $("#otp-" + i).value).join("");
+  if (code === heroOrder().otp) completeDelivery("One-time code");
+  else {
+    audit("Alex Doyle", "OTP verification failed for CS-1045 — delivery remains incomplete (§14 proof failure)", "POD");
+    toast("❌ Code incorrect — delivery stays incomplete. Get the code from the Passenger view (it's " + "displayed on their tracking page).", "bad");
+  }
+}
+let sigDrawn = false;
+function initSig() {
+  const c = $("#sigpad"); if (!c) return;
+  const ctx = c.getContext("2d");
+  ctx.strokeStyle = "#12181f"; ctx.lineWidth = 2.2; ctx.lineCap = "round";
+  let drawing = false, last = null;
+  const pos = e => {
+    const r = c.getBoundingClientRect();
+    const t = e.touches ? e.touches[0] : e;
+    return { x: (t.clientX - r.left) * (c.width / r.width), y: (t.clientY - r.top) * (c.height / r.height) };
+  };
+  const down = e => { drawing = true; last = pos(e); e.preventDefault(); };
+  const move = e => { if (!drawing) return; const p = pos(e);
+    ctx.beginPath(); ctx.moveTo(last.x, last.y); ctx.lineTo(p.x, p.y); ctx.stroke(); last = p; sigDrawn = true; e.preventDefault(); };
+  const up = () => drawing = false;
+  c.onmousedown = down; c.onmousemove = move; window.addEventListener("mouseup", up);
+  c.ontouchstart = down; c.ontouchmove = move; c.ontouchend = up;
+}
+function clearSig() { const c = $("#sigpad"); c.getContext("2d").clearRect(0, 0, c.width, c.height); sigDrawn = false; }
+function completeSig() {
+  if (!sigDrawn) { toast("✍️ Ask the recipient to sign first", "warn"); return; }
+  completeDelivery("Signature");
+}
+
+function completeDelivery(method) {
+  const h = S.hero, o = heroOrder(), me = alexD();
+  h.stage = "delivered"; o.state = "delivered";
+  o.bags.forEach(b => b.state = "delivered");
+  o.proof = { method, at: new Date(S.now), by: "Alex Doyle", recipient: ($("#pod-name") || {}).value || "Sarah Mitchell" };
+  me.status = "available"; me.workload = Math.max(0, me.workload - 1); me.deliveredToday++;
+  audit("Alex Doyle", `CS-1045 delivered — proof: ${method}, recipient ${o.proof.recipient}, 3/3 bags resolved (POD-001..005)`, "delivered");
+  pushNotif(o.id, "sms", o.passenger.phone, "Delivered",
+    `Delivered ✓ All 3 bags received at ${fmtT(S.now)} (${method.toLowerCase()} verified). Thank you for using Courier Stream.`);
+  S.recon.push({ orderId: "CS-1045", dwRef: "DW-88021", field: "Status", dw: "Dispatched", cs: `Delivered (proof: ${method})`,
+    state: "mismatch", note: "Write-back unavailable — update DW manually and reconcile (BR-029)." });
+  markGuide(8);
+  toast("🎉 <b>Delivered with verified proof.</b> Check the Owner view — dashboard, custody history and DW reconciliation all updated.", "good");
+  renderView();
+}
+
+function drvDone() {
+  const o = heroOrder();
+  return `<div class="pcard" style="text-align:center;padding:24px 16px">
+    <div style="font-size:40px">🎉</div>
+    <h4 style="margin-top:8px">Delivery complete</h4>
+    <p class="small dim" style="margin-top:6px">${o.proof.method} verified · recipient ${esc(o.proof.recipient)} · ${fmtT(o.proof.at)}</p>
+    <div class="card" style="background:var(--good-bg);border-color:#bfe3bf;padding:10px 12px;margin-top:12px;text-align:left">
+      <div class="xs" style="font-weight:650;color:var(--good-text)">Immutable proof recorded</div>
+      <div class="xs dim" style="margin-top:2px">Any correction adds a new event — history is never replaced (POD-007).</div>
+    </div>
+    <div class="xs muted" style="margin-top:12px">Now open Owner → Reconciliation: DW still says “Dispatched” — the double-entry & reconciliation loop the PRD requires.</div>
+  </div>`;
+}
+
+function driverMsgs() {
+  const mine = S.notifs.filter(n => n.channel === "push");
+  return `<div class="pcard"><div class="pc-h"><h4>In-app notifications</h4></div>
+    ${mine.length ? mine.map(n => `<div class="msg-push" style="max-width:100%;margin-bottom:8px">
+      <div class="ph">🔔 COURIER STREAM · ${fmtT(n.at)}</div>
+      <div class="pt">${esc(n.event)}</div><div class="pb">${esc(n.body)}</div>
+    </div>`).join("") : `<div class="empty">Nothing yet — assignments and approved instructions arrive here.</div>`}
+  </div>`;
+}
+
+
+/* ============================================================
+   PASSENGER VIEW — Sarah Mitchell's secure tracking link
+   ============================================================ */
+"use strict";
+
+function renderPassenger() {
+  const el = $("#view-passenger");
+  const o = heroOrder(), h = S.hero;
+  el.innerHTML = `
+  <div class="view-head">
+    <div><h1>Passenger tracking — no app required</h1>
+      <div class="sub">Sarah opened <b>cstr.au/t/9f27c1e8</b> from her SMS — a high-entropy, expiring, revocable link scoped to this delivery only (BR-014). <span class="sim-chip" style="margin-left:6px">◈ SIMULATED DATA</span></div>
+    </div>
+  </div>
+  <div class="stage">
+    <div class="phone"><div class="screen">
+      <div class="notch"></div>
+      <div class="p-head">
+        <div class="p-title">Courier Stream</div>
+        <div class="p-sub">Baggage delivery · Aurora Pacific AP412 · ref CS-1045</div>
+      </div>
+      <div class="p-body">${passengerBody()}</div>
+      <div class="p-tabs">
+        <button class="p-tab ${S.passengerScreen === "track" ? "active" : ""}" onclick="S.passengerScreen='track';renderView()"><span class="ic">🧳</span>My delivery</button>
+        <button class="p-tab ${S.passengerScreen === "request" ? "active" : ""}" onclick="S.passengerScreen='request';renderView()"><span class="ic">💬</span>Request a change</button>
+      </div>
+    </div></div>
+    <div class="side-note">
+      <div class="card">
+        <div class="card-h"><h3>Privacy by design</h3></div>
+        <div class="card-b small dim" style="line-height:1.65">
+          No surname/PNR/bag-tag access — the secure link is the only door (PAS-002).<br><br>
+          The passenger sees <b>only this delivery</b>, never the driver's exact location — just an approximate view while approaching (BR-013).<br><br>
+          Changes she submits stay <b>pending</b> until operations approve them; the driver only ever sees approved instructions (BR-016/17).
+        </div>
+      </div>
+    </div>
+  </div>`;
+}
+
+function passengerBody() {
+  const o = heroOrder(), h = S.hero;
+  if (S.passengerScreen === "request") return paxRequest();
+
+  const stageIdx = {
+    start: 0, checkedin: 0, assigned: 1, accepted: 1, collecting: 1,
+    custody: 2, loaded: 3, enroute: 4, approaching: 5, arrived: 5, delivered: 6
+  }[h.stage] || 0;
+
+  const steps = [
+    ["Delivery instruction received", "Courier Stream has received your delivery instruction from Aurora Pacific.", fmtT(o.bookedAt)],
+    ["Being prepared", "Your delivery is being scheduled with a local driver.", stageIdx >= 1 ? "✓" : ""],
+    ["With the local courier", "All 3 bags received by Courier Stream.", stageIdx >= 2 ? "✓" : ""],
+    ["Loaded for delivery", o.window ? `Confirmed window: ${o.window}` : "You'll receive a one-hour window.", stageIdx >= 3 ? "✓" : ""],
+    ["On the way", o.eta ? `ETA ${o.eta}` : "", stageIdx >= 4 ? "✓" : ""],
+    ["Driver approaching", "Your driver is nearby.", stageIdx >= 5 ? "✓" : ""],
+    ["Delivered", o.proof ? `${o.proof.method} verified · ${fmtT(o.proof.at)}` : "", stageIdx >= 6 ? "✓" : ""]
+  ];
+
+  return `
+  ${h.stage === "delivered" ? `
+    <div class="pcard" style="background:var(--good-bg);border-color:#bfe3bf;text-align:center;padding:18px 14px">
+      <div style="font-size:34px">✅</div>
+      <h4 style="margin-top:6px">All 3 bags delivered</h4>
+      <div class="small dim" style="margin-top:4px">${fmtT(o.proof.at)} · ${o.proof.method.toLowerCase()} verified</div>
+      <div class="xs muted" style="margin-top:8px">This link will expire shortly. Need help? Contact support with ref CS-1045.</div>
+    </div>` : `
+    <div class="pcard" style="text-align:center;padding:16px 14px">
+      <div class="xs muted" style="letter-spacing:.06em;font-weight:700">CURRENT STATUS</div>
+      <h4 style="font-size:17px;margin-top:5px">${steps[stageIdx][0]}</h4>
+      ${o.window && stageIdx >= 3 ? `<div class="badge b-blue" style="margin-top:8px;font-size:12.5px">🕐 Window: ${o.window}</div>` : ""}
+      ${o.eta && stageIdx >= 4 && stageIdx < 6 ? `<div class="small dim" style="margin-top:6px">ETA ${o.eta} — we'll only message again if this moves by more than 15 minutes</div>` : ""}
+    </div>`}
+
+  ${(h.stage === "approaching" || h.stage === "arrived") ? `
+    <div class="pcard">
+      <div class="pc-h"><h4>📍 Driver nearby</h4><span class="badge b-blue">Approximate</span></div>
+      ${mapSVG({ passenger: true, routes: false })}
+      <div class="xs muted" style="margin-top:7px">For driver privacy, only an approximate area is shown.</div>
+    </div>` : ""}
+
+  ${["loaded","enroute","approaching","arrived"].includes(h.stage) ? `
+    <div class="pcard" style="background:var(--navy-800);color:#fff">
+      <div class="xs" style="color:#9db4ca;font-weight:700;letter-spacing:.06em">HANDOVER CODE — show or read to your driver</div>
+      <div class="otp">${o.otp.split("").map(d => `<b>${d}</b>`).join("")}</div>
+      <div class="xs" style="color:#9db4ca">Your driver must verify this code (or take your signature) before handover is complete.</div>
+    </div>` : ""}
+
+  <div class="pcard">
+    <div class="pc-h"><h4>Your bags (3)</h4></div>
+    ${o.bags.map(b => `<div class="bagrow">
+      <div class="bag-ic">🧳</div>
+      <div style="flex:1"><div class="tag">${b.tag.slice(0, 2)}•••${b.tag.slice(-3)}</div><div class="d">${esc(b.desc)}</div></div>
+      <span class="badge ${b.state === "delivered" ? "b-good" : ["loaded","scanned","rescanned"].includes(b.state) ? "b-blue" : "b-neutral"}">
+        ${b.state === "delivered" ? "Delivered" : ["loaded","rescanned"].includes(b.state) ? "With courier" : b.state === "scanned" ? "With courier" : "Confirmed"}</span>
+    </div>`).join("")}
+    <div class="xs muted">Bag identifiers are partially masked for your privacy.</div>
+  </div>
+
+  <div class="pcard">
+    <div class="pc-h"><h4>Journey</h4></div>
+    <div class="tline">
+      ${steps.map((s, i) => `<div class="tl-item ${i < stageIdx ? "donept" : i === stageIdx ? "activept" : ""}">
+        <span class="tl-dot"></span>
+        <div class="tl-t">${s[0]}</div>
+        ${s[1] ? `<div class="tl-d">${s[1]}</div>` : ""}
+        ${s[2] && s[2] !== "✓" ? `<div class="tl-ts">${s[2]}</div>` : ""}
+      </div>`).join("")}
+    </div>
+  </div>
+
+  ${paxRequestStatus()}
+
+  <div class="pcard">
+    <div class="kv"><span class="k">Delivery address</span><span class="v">12 Acacia Grove, South Yarra</span></div>
+    <div class="kv"><span class="k">Current instruction</span><span class="v">${esc(o.approvedInstructions.slice(-1)[0] || "—")}</span></div>
+    <div class="kv"><span class="k">Support</span><span class="v">Quote ref CS-1045</span></div>
+  </div>`;
+}
+
+function paxRequestStatus() {
+  const reqs = S.requests.filter(r => r.orderId === "CS-1045");
+  if (!reqs.length) return "";
+  return reqs.map(r => `
+    <div class="pcard" style="${r.state === "pending" ? "background:var(--warn-bg);border-color:#f0dfae" : r.state === "approved" ? "background:var(--good-bg);border-color:#bfe3bf" : "background:var(--crit-bg);border-color:#f0c6c6"}">
+      <div class="pc-h"><h4>Your change request</h4>
+        ${r.state === "pending" ? `<span class="badge b-warn">Pending approval</span>` : r.state === "approved" ? `<span class="badge b-good">Approved ✓</span>` : `<span class="badge b-crit">Declined</span>`}</div>
+      <div class="small">“${esc(r.detail)}”</div>
+      <div class="xs dim" style="margin-top:6px">
+        ${r.state === "pending" ? "Our operations team is reviewing this. Your driver follows the original instruction until it's approved."
+          : r.state === "approved" ? "Your driver has been updated with this instruction."
+          : "The original delivery instruction remains in effect. Contact support if you need help."}
+      </div>
+    </div>`).join("");
+}
+
+function paxRequest() {
+  const h = S.hero;
+  if (h.stage === "delivered") return `<div class="pcard"><div class="empty">This delivery is complete — changes are no longer available. For anything else, contact support with ref CS-1045 (PAS-011).</div></div>`;
+  return `
+  <div class="pcard">
+    <div class="pc-h"><h4>Request a change</h4></div>
+    <div class="xs muted" style="margin-bottom:12px">Requests are reviewed by our operations team before your driver sees them — changes to address, timing or recipient always need approval (§9.9).</div>
+    <div class="field"><label>Type of change</label>
+      <select id="pax-type">
+        <option>Delivery instruction (e.g. leave with concierge)</option>
+        <option>I won't be home — new time needed</option>
+        <option>Different recipient will accept</option>
+        <option>Different address</option>
+      </select></div>
+    <div class="field"><label>Details</label>
+      <textarea id="pax-detail">Please leave the bags with my neighbour at unit 14 if I'm not home — her name is Julia.</textarea></div>
+    <button class="btn btn-primary btn-block" onclick="paxSubmit()">Submit request</button>
+    <div class="xs muted" style="margin-top:8px">You'll be notified when it's approved or declined. The original instruction stays in effect meanwhile.</div>
+  </div>`;
+}
+
+function paxSubmit() {
+  const o = heroOrder();
+  const detail = $("#pax-detail").value.trim() || "Leave with neighbour at unit 14 (Julia).";
+  const type = $("#pax-type").value;
+  S.requests.push({
+    id: "REQ-" + (208 + S.requests.length), orderId: "CS-1045", at: new Date(S.now),
+    state: "pending", type: type.split(" (")[0], detail,
+    impact: "Recipient/instruction change → operations review required (BR-016)"
+  });
+  S.passengerRequestUsed = true;
+  audit("Sarah Mitchell (passenger)", "Submitted change request on CS-1045 — held pending operations approval", "PAS-007");
+  pushAlert("info", "Passenger request awaiting approval — CS-1045",
+    `“${detail}” — review identity, route, SLA and cost impact before approving.`, "Approve or decline in Dispatch → Passenger requests.", "CS-1045");
+  S.passengerScreen = "track";
+  markGuide(7);
+  toast("📨 Request submitted — it stays <b>pending</b> until Dispatch approves it. Driver still sees the original instruction.", "good");
+  renderView();
+}
+
+
+/* ============================================================
+   PUBLIC WEBSITE — new courierstream.com.au concept
+   ============================================================ */
+"use strict";
+
+function renderWebsite() {
+  const el = $("#view-website");
+  el.innerHTML = `
+  <div class="view-head">
+    <div><h1>New public website — concept</h1>
+      <div class="sub">Replaces the 2014 site. Delayed baggage first, general courier second (WEB-001/002). No invented logos, stats or claims (WEB-009/010). <span class="sim-chip" style="margin-left:6px">◈ SIMULATED — NOT LIVE</span></div>
+    </div>
+  </div>
+
+  <div class="site">
+    <div class="site-nav">
+      <div class="brand" style="color:var(--navy-800)"><span class="brand-mark">CS</span>
+        <div>Courier Stream<small>DELAYED BAGGAGE SPECIALISTS</small></div></div>
+      <div class="links" style="margin-left:auto">
+        <span>Delayed Baggage</span><span>Airlines &amp; Ground Handlers</span><span>Courier Services</span>
+        <span>Technology</span><span>Safety &amp; Custody</span><span>About</span><span>Contact</span>
+      </div>
+      <button class="btn btn-primary btn-sm" onclick="siteScrollTrack()">Track my baggage</button>
+    </div>
+
+    <div class="site-hero">
+      <div class="wrap">
+        <span class="badge" style="background:rgba(255,255,255,.14);color:#cfe2f5">✈ Melbourne's delayed-baggage delivery specialists</span>
+        <h1>Your bag missed the flight.<br>It won't miss you.</h1>
+        <p>When airlines recover delayed baggage, Courier Stream completes the journey — tracked, verified and delivered to your door with proof, usually within hours.</p>
+        <div class="cta">
+          <button class="btn btn-lg" style="background:#fff;color:var(--navy-800)" onclick="siteScrollTrack()">🧳 Track my baggage</button>
+          <button class="btn btn-lg" style="background:rgba(255,255,255,.14);color:#fff" onclick="siteEnquire()">🤝 Partner with Courier Stream</button>
+        </div>
+        <div class="site-track" id="site-track">
+          <b class="small">Track my baggage</b>
+          <div class="xs muted" style="margin:3px 0 9px">Enter the secure tracking code from your SMS or email. For your privacy, a name or bag tag alone can't open a delivery.</div>
+          <div style="display:flex;gap:8px">
+            <input id="track-code" placeholder="e.g. trk_9f27c1e8" style="flex:1;padding:10px 13px;border:1.5px solid var(--line-2);border-radius:9px">
+            <button class="btn btn-primary" onclick="siteTrack()">Track</button>
+          </div>
+          <div class="xs muted" style="margin-top:7px">Demo tip: use <b>trk_9f27c1e8</b> to open Sarah's live tracking view.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="site-sec">
+      <h2>From the carousel that didn't deliver, to the door that does</h2>
+      <p class="lead">Purpose-built for airline and ground-handler delayed baggage — not general parcels with baggage bolted on.</p>
+      <div class="svc-grid">
+        <div class="svc"><div class="ic">🛰️</div><h3>Live, honest tracking</h3>
+          <p>A secure link — no app, no account. Status from “received by the local courier” to “delivered”, with a confirmed one-hour window and updates only when they matter.</p></div>
+        <div class="svc"><div class="ic">🔗</div><h3>Chain of custody</h3>
+          <p>Every bag is individually scanned at collection and again at your door. Wrong bags are blocked before they travel. Every handover is verified with a code or signature.</p></div>
+        <div class="svc"><div class="ic">🕐</div><h3>SLA-driven delivery</h3>
+          <p>Contract windows are tracked from the moment the airline books the job. Our operations team sees risk before it becomes a missed delivery.</p></div>
+        <div class="svc"><div class="ic">✈️</div><h3>For airlines &amp; ground handlers</h3>
+          <p>Booking through your existing workflow, reconciled reporting per airline, and delivery evidence your passengers — and your baggage team — can rely on.</p></div>
+        <div class="svc"><div class="ic">📦</div><h3>General courier services</h3>
+          <p>Beyond baggage: same-day and scheduled courier work across Melbourne with the same tracking and proof discipline.</p></div>
+        <div class="svc"><div class="ic">🛡️</div><h3>Privacy first</h3>
+          <p>Delivery-specific secure links, minimal personal data, driver locations protected, and proof records kept to professional retention standards.</p></div>
+      </div>
+    </div>
+
+    <div class="site-strip">
+      <div class="site-sec" style="padding:40px 30px">
+        <div class="grid cols-2">
+          <div>
+            <h2 style="text-align:left;font-size:20px">Request a proposal</h2>
+            <p class="dim" style="margin-top:8px;font-size:13.5px">Airlines, ground handlers and logistics teams — tell us about your delayed-baggage volumes and SLAs, and we'll come back within one business day.</p>
+            <div class="xs muted" style="margin-top:12px">Existing clients: book directly through our <b>Client Booking</b> portal (links to our approved Digital Waybill destination — WEB-005).</div>
+          </div>
+          <div class="card"><div class="card-b" id="enquiry-box">
+            <div class="field"><label>Name</label><input id="enq-name" placeholder="Your name"></div>
+            <div class="field"><label>Organisation</label><input id="enq-org" placeholder="Airline / ground handler / company"></div>
+            <div class="field"><label>Email</label><input id="enq-email" placeholder="you@company.com"></div>
+            <div class="field"><label>Message</label><textarea id="enq-msg" placeholder="Tell us about your delayed-baggage delivery needs…"></textarea></div>
+            <div class="xs muted" style="margin-bottom:9px">🛡️ Protected by spam filtering &amp; rate limiting (WEB-007) — simulated here.</div>
+            <button class="btn btn-primary btn-block" onclick="siteEnquireSubmit()">Send enquiry</button>
+          </div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="site-foot">
+      <span>© Courier Stream Pty Ltd (demo concept) · Melbourne, Australia</span>
+      <span>Privacy · Website Terms · Courier Terms <span class="xs">(legal copy pending professional approval — WEB-011)</span></span>
+    </div>
+  </div>`;
+}
+
+function siteScrollTrack() {
+  const t = $("#site-track"); if (t) { t.scrollIntoView({ behavior: "smooth", block: "center" }); $("#track-code").focus(); }
+}
+function siteTrack() {
+  const v = ($("#track-code").value || "").trim();
+  if (v === "trk_9f27c1e8") {
+    audit("Public website", "Valid tracking code entered — opened passenger view (WEB-006)", "PAS-001");
+    toast("🔓 Secure code accepted — opening tracking view", "good");
+    setRole("passenger");
+  } else {
+    toast("❌ Code not recognised. For privacy, tracking requires the exact secure code from your SMS/email (PAS-002). Try trk_9f27c1e8.", "bad");
+  }
+}
+function siteEnquire() { const b = $("#enquiry-box"); if (b) b.scrollIntoView({ behavior: "smooth", block: "center" }); }
+function siteEnquireSubmit() {
+  const name = $("#enq-name").value || "—";
+  audit("Public website", `Business enquiry received from “${name}” — validated, spam-checked, queued for delivery to Courier Stream (simulated)`, "WEB-007");
+  $("#enquiry-box").innerHTML = `<div style="text-align:center;padding:22px 8px">
+    <div style="font-size:34px">📬</div>
+    <h3 style="margin-top:8px">Thanks — enquiry received</h3>
+    <p class="small dim" style="margin-top:6px">A confirmation email has been sent to you (simulated — nothing was actually sent). Our team will reply within one business day.</p>
+  </div>`;
+  toast("📬 Enquiry validated and delivered (simulated) — confirmation shown", "good");
+}
+
+
+/* ============================================================
+   App shell: routing, home, guide, boot
+   ============================================================ */
+"use strict";
+
+const ROLES = [
+  ["home", "🏠", "Overview"],
+  ["owner", "📊", "Owner"],
+  ["dispatch", "🎛️", "Dispatcher"],
+  ["driver", "🚐", "Driver"],
+  ["passenger", "🧳", "Passenger"],
+  ["website", "🌐", "Website"]
+];
+
+function setRole(r) {
+  S.role = r;
+  $$(".rolebtn").forEach(b => b.classList.toggle("active", b.dataset.role === r));
+  $$(".view").forEach(v => v.classList.toggle("active", v.id === "view-" + r));
+  renderView();
+  window.scrollTo({ top: 0 });
+}
+
+function renderView() {
+  switch (S.role) {
+    case "owner": renderOwner(); break;
+    case "dispatch": renderDispatch(); break;
+    case "driver": renderDriver(); initSig(); break;
+    case "passenger": renderPassenger(); break;
+    case "website": renderWebsite(); break;
+    default: renderHome();
+  }
+  renderGuide();
+}
+
+/* ---------- Home ---------- */
+function renderHome() {
+  const el = $("#view-home");
+  el.innerHTML = `
+  <div class="home-hero">
+    <span class="eyebrow">◈ Interactive proof of concept · 100% simulated data</span>
+    <h1>The Courier Stream<br>Last-Mile Baggage Platform</h1>
+    <p>One connected operation — owner visibility, fair dispatch, driver workflow, bag-level chain of custody, and a passenger journey that ends the “where is my bag?” phone call. Built alongside Digital Waybill, not against it.</p>
+  </div>
+  <div class="rolecards">
+    ${[
+      ["owner", "📊", "#e3eefb", "Vivek — Owner", "The complete picture: live map, alerts, pipeline, drivers, integration health and Digital Waybill reconciliation."],
+      ["dispatch", "🎛️", "#fdf2d6", "Dispatcher", "Import orders, fix validation, auto-assign with explained recommendations, approve passenger requests, retry failed messages."],
+      ["driver", "🚐", "#e8f6e8", "Driver — Alex", "Play the driver: check in, scan bags (try the wrong one!), reorder stops, drive the route, deliver with OTP or signature."],
+      ["passenger", "🧳", "#fdeee7", "Passenger — Sarah", "The no-app secure tracking link: honest status, one-hour window, approaching view, change requests, handover code."],
+      ["website", "🌐", "#eef1f5", "Public website", "The new courierstream.com.au concept — delayed baggage first, secure tracking entry, protected enquiries."]
+    ].map(([r, ic, bg, t, d]) => `
+      <button class="rolecard" onclick="setRole('${r}')">
+        <div class="rc-ic" style="background:${bg}">${ic}</div>
+        <h3>${t}</h3><p>${d}</p>
+        <span class="rc-go">Enter view →</span>
+      </button>`).join("")}
+  </div>
+  <div class="card" style="margin-top:26px">
+    <div class="card-h"><h3>🎬 The 8-minute demo story (or press “Demo guide” any time)</h3></div>
+    <div class="card-b">
+      <div class="grid cols-3">
+        <div class="small dim" style="line-height:1.7"><b>1 · The problem, solved on screen.</b><br>
+          Open <b>Owner</b>: every delivery, driver and risk on one page — including an exception, a partial delivery and a stale-location driver. This view doesn't exist in Digital Waybill.</div>
+        <div class="small dim" style="line-height:1.7"><b>2 · One delivery, every stakeholder.</b><br>
+          Check in as the <b>Driver</b>, assign CS-1045 from <b>Dispatch</b> (watch it explain <i>why</i>), scan bags — try the wrong one — then drive, and verify handover with the <b>Passenger's</b> code.</div>
+        <div class="small dim" style="line-height:1.7"><b>3 · The safeguards.</b><br>
+          Duplicate imports, locked stops, pending approvals, the 15-minute ETA rule, immutable audit — each one is a PRD requirement you can trigger live.</div>
+      </div>
+    </div>
+  </div>`;
+}
+
+/* ---------- Guide ---------- */
+const GUIDE_STEPS = [
+  { n: 1, t: "Owner: see the whole operation", d: "Open the Owner view. Note the exception on CS-1042, the partial CS-1040, Amir's stale location and DW reconciliation.", role: "owner" },
+  { n: 2, t: "Driver: check in", d: "As Alex, start the shift — note the location disclosure (collected only during active work).", role: "driver" },
+  { n: 3, t: "Dispatch: assign CS-1045", d: "Work queue → Auto-assign. The recommendation explains its reasons; try the override path too (reason required).", role: "dispatch" },
+  { n: 4, t: "Driver: accept & shape the route", d: "Accept the run, pick a start point, reorder a flexible stop — then try moving the locked one.", role: "driver" },
+  { n: 5, t: "Collection: scan every bag", d: "Scan two bags, use the fallback for the unreadable tag, and try the wrong-bag & duplicate-scan safeguards.", role: "driver" },
+  { n: 6, t: "Load & depart", d: "Confirm loading (counts must match), send the one-hour window, then fast-forward ⏩ and watch the map + the 15-min ETA rule fire.", role: "driver" },
+  { n: 7, t: "Passenger: request a change", d: "From Sarah's tracking page, submit a change → approve it in Dispatch → see the driver's instructions update.", role: "passenger" },
+  { n: 8, t: "Deliver with proof", d: "At the door: re-scan bags, get Sarah's code from the Passenger view (or use signature), complete delivery — then check Owner reconciliation.", role: "driver" }
+];
+
+function markGuide(n) { S.guideDone[n] = true; }
+
+function renderGuide() {
+  const b = $("#guide-body");
+  if (!b) return;
+  b.innerHTML = GUIDE_STEPS.map(s => `
+    <div class="gstep ${S.guideDone[s.n] ? "done" : ""}" onclick="setRole('${s.role}');">
+      <div class="gn">${S.guideDone[s.n] ? "✓" : s.n}</div>
+      <div><div class="gt">${s.t}</div><div class="gd">${s.d}</div></div>
+    </div>`).join("") + `
+    <div class="divider"></div>
+    <div class="xs muted" style="line-height:1.6">This demonstration sends no messages, calls no production APIs, does not alter Digital Waybill, uses no real GPS, and creates no real bookings or deliveries. All people, flights, bags and addresses are fictional (PRD §18, BR-031..034).</div>`;
+}
+
+function toggleGuide() {
+  S.guideOpen = !S.guideOpen;
+  $("#guide").classList.toggle("open", S.guideOpen);
+}
+
+/* ---------- Sim controls ---------- */
+function togglePause() {
+  S.paused = !S.paused;
+  $("#btn-pause").textContent = S.paused ? "▶" : "⏸";
+  toast(S.paused ? "⏸ Simulation paused" : "▶ Simulation running");
+}
+function setSpeed(x) {
+  S.speed = x;
+  $$("[data-speed]").forEach(b => b.classList.toggle("on", +b.dataset.speed === x));
+}
+
+/* ---------- Boot ---------- */
+window.addEventListener("DOMContentLoaded", () => {
+  const rb = $("#rolebar");
+  rb.innerHTML = ROLES.map(([r, ic, l]) =>
+    `<button class="rolebtn ${r === "home" ? "active" : ""}" data-role="${r}" onclick="setRole('${r}')"><span class="ic">${ic}</span><span class="rlbl">${l}</span></button>`).join("");
+  renderClock();
+  renderView();
+  setInterval(simTick, 1000);
+});
+
+</script>
+</body>
+</html>
